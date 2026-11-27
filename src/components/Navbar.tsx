@@ -3,7 +3,7 @@ import type { Usuario } from '../api.ts'
 import Avatar from './Avatar.tsx'
 import type { Documento } from '../legal/config.ts'
 
-export type Page = 'catalogo' | 'cadastro' | 'login' | 'contracena' | 'chat' | 'perfil' | 'sessoes' | 'sala' | 'esqueci' | 'redefinir' | Documento
+export type Page = 'catalogo' | 'cadastro' | 'login' | 'contracena' | 'chat' | 'perfil' | 'sessoes' | 'sala' | 'esqueci' | 'redefinir' | 'moderacao' | Documento
 
 type NavbarProps = {
   page: Page
@@ -88,6 +88,11 @@ function Navbar({ page, onNavigate, usuario, onSair }: NavbarProps) {
               <Avatar nome={usuario.nome} fotoUrl={usuario.fotoUrl} tamanho={24} />
               Perfil
             </button>
+            {usuario.admin && (
+              <button className={classe('moderacao')} onClick={() => ir('moderacao')}>
+                Moderação
+              </button>
+            )}
             <button
               className="navbar-link"
               onClick={() => {

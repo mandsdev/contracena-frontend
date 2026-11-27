@@ -118,6 +118,7 @@ export type PerfilPublico = {
 
 export type Usuario = PerfilPublico & {
   email: string
+  admin: boolean
 }
 
 type RespostaDeLogin = {
@@ -167,7 +168,7 @@ export async function buscarUsuarioLogado() {
   try {
     return await pedir<Usuario>('/eu')
   } catch (erro) {
-    if (erro instanceof ErroDaApi && erro.status === 401) {
+    if (erro instanceof ErroDaApi && (erro.status === 401 || erro.status === 403)) {
       salvarToken(null)
       return null
     }
@@ -488,4 +489,45 @@ export function ouvirMensagens(aoReceber: (conversaCom: number, mensagem: Mensag
   return ouvirTempoReal((aviso) => {
     if (aviso.tipo === 'mensagem') aoReceber(aviso.conversaCom, aviso.mensagem)
   })
+}
+
+export type PessoaNaModeracao = {
+  id: number
+  nome: string
+  fotoUrl: string | null
+  teste: boolean
+  suspensoEm: string | null
+  denunciasRecebidas: number
+  criadaEm: string
+}
+
+export type DenunciaNaModeracao = {
+  id: number
+  motivo: string
+  motivoTexto: string
+  detalhes: string | null
+  criadaEm: string
+  status: 'aberta' | 'resolvida'
+  decisao: 'arquivada' | 'suspensa' | null
+  nota: string | null
+  resolvidaEm: string | null
+  denunciante: PessoaNaModeracao | null
+  denunciado: PessoaNaModeracao | null
+  conversa: { id: number; doDenunciado: boolean; texto: string; criadoEm: string }[]
+}
+
+export function buscarDenuncias(status: 'aberta' | 'resolvida') {
+  return pedir<{ abertas: number; denuncias: DenunciaNaModeracao[] }>('/moderacao/denuncias?status=' + status)
+}
+
+export function decidirDenuncia(id: number, acao: 'arquivar' | 'suspender', nota: string) {
+  return pedir(`/moderacao/denuncias/${id}`, { method: 'POST', body: JSON.stringify({ acao, nota }) })
+}
+
+export function buscarSuspensos() {
+  return pedir<PessoaNaModeracao[]>('/moderacao/suspensos')
+}
+
+export function reativarConta(usuarioId: number) {
+  return pedir(`/moderacao/usuarios/${usuarioId}/reativar`, { method: 'POST' })
 }

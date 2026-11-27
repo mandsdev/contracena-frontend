@@ -18,6 +18,7 @@ import SalaPage from './pages/SalaPage.tsx'
 import AvisoDeSessao from './components/AvisoDeSessao.tsx'
 import Rodape from './components/Rodape.tsx'
 import LegalPage from './pages/LegalPage.tsx'
+import ModeracaoPage from './pages/ModeracaoPage.tsx'
 import { ehDocumento } from './legal/config.ts'
 import type { Documento } from './legal/config.ts'
 import type { Movie } from './components/MovieCard.tsx'
@@ -471,6 +472,8 @@ function App() {
       )}
 
       {ehDocumento(page) && <LegalPage documento={page} onTrocar={abrirDocumento} />}
+
+      {page === 'moderacao' && usuario?.admin && <ModeracaoPage />}
 
       {page !== 'chat' && page !== 'sala' && <Rodape onAbrirDocumento={abrirDocumento} />}
 

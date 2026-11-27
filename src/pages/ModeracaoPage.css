@@ -1,0 +1,245 @@
+.moderacao {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 48px 40px 64px;
+}
+
+.moderacao-header {
+  text-align: center;
+}
+
+.moderacao-abas {
+  margin-top: 28px;
+}
+
+.moderacao-vazio {
+  margin: 32px 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.moderacao-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.denuncia {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--ink);
+  background-color: var(--paper);
+}
+
+.denuncia.suspenso {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.denuncia-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.denuncia-pessoa {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.denuncia-nome {
+  margin: 0;
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: -0.01em;
+}
+
+.denuncia-meta {
+  margin: 2px 0 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.denuncia-motivo {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border: 1px solid var(--red);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--red);
+}
+
+.denuncia-detalhes {
+  margin: 0;
+  padding: 12px 14px;
+  background-color: var(--paper-pink);
+  border-left: 3px solid var(--red);
+  font-size: 15px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.denuncia-sem-detalhes {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.denuncia-link {
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.denuncia-link:hover {
+  color: var(--red);
+}
+
+.denuncia-mensagens {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 320px;
+  margin: 12px 0 0;
+  padding: 12px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  list-style: none;
+}
+
+.denuncia-mensagens li {
+  align-self: flex-end;
+  max-width: 80%;
+  padding: 8px 12px;
+  background-color: #ffffff;
+  border: 1px solid var(--line);
+}
+
+.denuncia-mensagens li.do-denunciado {
+  align-self: flex-start;
+  border-color: var(--red);
+}
+
+.denuncia-mensagens p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.denuncia-autor {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.do-denunciado .denuncia-autor {
+  color: var(--red);
+}
+
+.denuncia-decisao {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.denuncia-decisao textarea {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background-color: #ffffff;
+  font-family: var(--font-text);
+  font-size: 14px;
+  resize: vertical;
+  outline: none;
+}
+
+.denuncia-decisao textarea:focus {
+  border-color: var(--ink);
+}
+
+.denuncia-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.denuncia-confirmar {
+  padding: 14px;
+  background-color: var(--paper-pink);
+  border: 1px solid var(--red);
+}
+
+.denuncia-confirmar p {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.denuncia-resultado {
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.denuncia-resultado.suspensa {
+  color: var(--red);
+}
+
+@media (max-width: 760px) {
+  .moderacao {
+    padding: 32px 16px 48px;
+  }
+
+  .denuncia {
+    padding: 16px;
+  }
+
+  .denuncia-topo {
+    flex-direction: column;
+  }
+
+  .denuncia.suspenso {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .denuncia-botoes .perfil-botao {
+    flex: 1;
+  }
+
+  .denuncia-decisao textarea {
+    font-size: 16px;
+  }
+}

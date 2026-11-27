@@ -43,6 +43,7 @@ function ChatPage({ usuario, conversaInicial, onIrParaContracena, onVerPerfil }:
   const [erroAcao, setErroAcao] = useState('')
   const [processando, setProcessando] = useState(false)
   const [aviso, setAviso] = useState('')
+  const [opcoes, setOpcoes] = useState(false)
 
   const abertaRef = useRef<number | null>(aberta)
   const fimRef = useRef<HTMLDivElement>(null)
@@ -63,6 +64,7 @@ function ChatPage({ usuario, conversaInicial, onIrParaContracena, onVerPerfil }:
 
   useEffect(() => {
     setAcao(null)
+    setOpcoes(false)
     setErroAcao('')
     if (aberta === null) return
     let atual = true
@@ -144,8 +146,8 @@ function ChatPage({ usuario, conversaInicial, onIrParaContracena, onVerPerfil }:
       setMensagens([])
       setAviso(
         acao === 'bloquear'
-          ? `${nome} foi bloqueada(o). Vocês não aparecem mais uma para a outra.`
-          : `Denúncia enviada. ${nome} foi bloqueada(o) e não vai mais falar com você.`,
+          ? `Pronto, ${nome} foi bloqueado(a). Vocês não se veem mais por aqui.`
+          : `Recebemos sua denúncia. ${nome} foi bloqueado(a) e não vai mais falar com você.`,
       )
     } catch (erro) {
       setErroAcao(erro instanceof Error ? erro.message : 'Não deu certo. Tente de novo.')
@@ -157,10 +159,10 @@ function ChatPage({ usuario, conversaInicial, onIrParaContracena, onVerPerfil }:
   const conversaAberta = conversas.find((c) => c.usuario.id === aberta) ?? null
   const sugestao = conversaAberta?.emComum
     ? `Oi! Vi que você também ama ${conversaAberta.emComum.title}. O que mais te marcou?`
-    : 'Oi! Vi que nosso gosto para filmes é parecido. Qual você está assistindo agora?'
+    : 'Oi! Parece que a gente tem o mesmo gosto pra filmes. O que você tá assistindo?'
 
   return (
-    <section className="chat">
+    <section className={aberta !== null ? 'chat conversando' : 'chat'}>
       <header className="chat-header">
         <h1 className="matches-title">
           Suas <span className="main-title-red">conversas</span>
@@ -183,8 +185,8 @@ function ChatPage({ usuario, conversaInicial, onIrParaContracena, onVerPerfil }:
 
       {status === 'pronto' && conversas.length === 0 && (
         <div className="chat-vazio">
-          <p>Você ainda não tem matches. Dê match em alguém na sua contracena para começar a conversar.</p>
-          <button onClick={onIrParaContracena}>Ir para Sua contracena</button>
+          <p>Você ainda não tem matches. Dá uma olhada em quem tem o seu gosto!</p>
+          <button onClick={onIrParaContracena}>Ver sua contracena</button>
         </div>
       )}
 
@@ -222,78 +224,96 @@ function ChatPage({ usuario, conversaInicial, onIrParaContracena, onVerPerfil }:
                   <h2>{conversaAberta.usuario.nome.replace(' (teste)', '')}</h2>
                 </button>
                 {conversaAberta.usuario.teste && <span className="match-teste">perfil de teste</span>}
-                <div className="chat-acoes">
+                <div className="chat-opcoes">
                   <button
-                    className={acao === 'denunciar' ? 'ativo' : ''}
-                    onClick={() => abrirAcao('denunciar')}
+                    className="chat-opcoes-botao"
+                    onClick={() => setOpcoes((aberto) => !aberto)}
+                    aria-expanded={opcoes}
+                    aria-label="Mais opções"
                   >
-                    Denunciar
+                    <span aria-hidden="true">•••</span>
                   </button>
-                  <button
-                    className={acao === 'bloquear' ? 'ativo' : ''}
-                    onClick={() => abrirAcao('bloquear')}
-                  >
-                    Bloquear
-                  </button>
+                  {opcoes && (
+                    <div className="chat-opcoes-menu">
+                      <button
+                        onClick={() => {
+                          setOpcoes(false)
+                          abrirAcao('denunciar')
+                        }}
+                      >
+                        Denunciar
+                      </button>
+                      <button
+                        onClick={() => {
+                          setOpcoes(false)
+                          abrirAcao('bloquear')
+                        }}
+                      >
+                        Bloquear
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
 
               {acao && (
-                <form className="chat-painel" onSubmit={confirmarAcao}>
-                  {acao === 'bloquear' ? (
-                    <p>
-                      Bloquear <strong>{primeiroNome(conversaAberta.usuario.nome)}</strong>? O match é desfeito,
-                      a conversa some e vocês deixam de aparecer uma para a outra. Dá para desbloquear depois em
-                      Conta.
-                    </p>
-                  ) : (
-                    <>
-                      <p>
-                        Por que você quer denunciar <strong>{primeiroNome(conversaAberta.usuario.nome)}</strong>?
-                        Quem denuncia também bloqueia a pessoa.
-                      </p>
-                      <div className="chat-motivos">
-                        {MOTIVOS_DE_DENUNCIA.map((m) => (
-                          <label key={m.valor} className={motivo === m.valor ? 'escolhido' : ''}>
-                            <input
-                              type="radio"
-                              name="motivo"
-                              value={m.valor}
-                              checked={motivo === m.valor}
-                              onChange={() => setMotivo(m.valor)}
-                            />
-                            {m.texto}
-                          </label>
-                        ))}
-                      </div>
-                      <textarea
-                        value={detalhes}
-                        onChange={(e) => setDetalhes(e.target.value)}
-                        placeholder="Quer contar o que aconteceu? (opcional)"
-                        maxLength={500}
-                        rows={3}
-                        aria-label="Detalhes da denúncia"
-                      />
-                    </>
-                  )}
+                <div className="chat-painel-fundo" onClick={() => setAcao(null)}>
+                  <form className="chat-painel" onSubmit={confirmarAcao} onClick={(e) => e.stopPropagation()}>
+                    {acao === 'bloquear' ? (
+                      <>
+                        <h3 className="chat-painel-titulo">Bloquear {primeiroNome(conversaAberta.usuario.nome)}?</h3>
+                        <p>
+                          Vocês deixam de se ver e esta conversa some. Se mudar de ideia, dá para desbloquear no seu
+                          Perfil.
+                        </p>
+                      </>
+                    ) : (
+                      <>
+                        <h3 className="chat-painel-titulo">Denunciar {primeiroNome(conversaAberta.usuario.nome)}</h3>
+                        <p>O que aconteceu? A gente também bloqueia essa pessoa pra você.</p>
+                        <div className="chat-motivos">
+                          {MOTIVOS_DE_DENUNCIA.map((m) => (
+                            <label key={m.valor} className={motivo === m.valor ? 'escolhido' : ''}>
+                              <input
+                                type="radio"
+                                name="motivo"
+                                value={m.valor}
+                                checked={motivo === m.valor}
+                                onChange={() => setMotivo(m.valor)}
+                              />
+                              {m.texto}
+                            </label>
+                          ))}
+                        </div>
+                        <textarea
+                          value={detalhes}
+                          onChange={(e) => setDetalhes(e.target.value)}
+                          placeholder="Se quiser, conta com suas palavras"
+                          maxLength={500}
+                          rows={3}
+                          aria-label="Detalhes da denúncia"
+                        />
+                      </>
+                    )}
 
-                  {erroAcao && <p className="signup-error">{erroAcao}</p>}
+                    {erroAcao && <p className="signup-error">{erroAcao}</p>}
 
-                  <div className="chat-painel-botoes">
-                    <button type="button" onClick={() => setAcao(null)}>
-                      Cancelar
-                    </button>
-                    <button type="submit" className="perigo" disabled={processando}>
-                      {processando ? 'Enviando...' : acao === 'bloquear' ? 'Bloquear' : 'Denunciar e bloquear'}
-                    </button>
-                  </div>
-                </form>
+                    <div className="chat-painel-botoes">
+                      <button type="button" onClick={() => setAcao(null)}>
+                        Cancelar
+                      </button>
+                      <button type="submit" className="perigo" disabled={processando}>
+                        {processando ? 'Enviando...' : acao === 'bloquear' ? 'Bloquear' : 'Denunciar'}
+                      </button>
+                    </div>
+                  </form>
+                </div>
               )}
 
               <div className="chat-mensagens">
                 {mensagens.length === 0 && !erroEnvio && (
                   <div className="chat-sugestao">
-                    <p>Comece a conversa:</p>
+                    <p>Não sabe como começar? Toca aqui:</p>
                     <button onClick={() => setTexto(sugestao)}>{sugestao}</button>
                   </div>
                 )}

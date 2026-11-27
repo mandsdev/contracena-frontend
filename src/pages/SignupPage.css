@@ -132,3 +132,31 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+.signup-aceite {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.signup-aceite input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  accent-color: var(--red);
+}
+
+.signup-aceite a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.signup-aceite a:hover {
+  color: var(--red);
+}

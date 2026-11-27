@@ -13,6 +13,7 @@ export type PlayerDoYoutube = {
 
 type OpcoesDoPlayer = {
   videoId: string
+  host?: string
   width?: string
   height?: string
   playerVars?: Record<string, string | number>
@@ -60,7 +61,7 @@ export function carregarApiDoYoutube() {
     script.async = true
     script.onerror = () => {
       carregando = null
-      reject(new Error('Não consegui carregar o player do YouTube. Confira sua internet.'))
+      reject(new Error('Não deu para carregar o YouTube. Confere sua internet?'))
     }
     document.head.appendChild(script)
   })
@@ -68,8 +69,8 @@ export function carregarApiDoYoutube() {
 }
 
 export function mensagemDeErroDoYoutube(codigo: number) {
-  if (codigo === 101 || codigo === 150) return 'O dono desse vídeo não deixa ele passar fora do YouTube.'
-  if (codigo === 100) return 'Esse vídeo foi removido ou é privado.'
-  if (codigo === 2) return 'O link desse vídeo parece estar errado.'
-  return 'O YouTube não conseguiu tocar esse vídeo.'
+  if (codigo === 101 || codigo === 150) return 'Esse vídeo só pode ser visto no próprio YouTube.'
+  if (codigo === 100) return 'Esse vídeo saiu do ar ou é privado.'
+  if (codigo === 2) return 'Parece que tem algo errado com esse link.'
+  return 'O YouTube não conseguiu tocar esse vídeo agora.'
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { buscarBloqueados, desbloquear, excluirConta } from '../api.ts'
+import { baixarMeusDados, buscarBloqueados, desbloquear, excluirConta } from '../api.ts'
 import type { Bloqueado, Usuario } from '../api.ts'
 import type { Movie } from '../components/MovieCard.tsx'
 import ProfileView from '../components/ProfileView.tsx'
@@ -17,6 +17,8 @@ type PerfilPageProps = {
 
 function PerfilPage({ usuario, favoritos, onAtualizar, onOpen, onContaExcluida }: PerfilPageProps) {
   const [editando, setEditando] = useState(false)
+  const [baixando, setBaixando] = useState(false)
+  const [erroDownload, setErroDownload] = useState('')
   const [bloqueados, setBloqueados] = useState<Bloqueado[]>([])
   const [statusBloqueados, setStatusBloqueados] = useState<'carregando' | 'pronto' | 'erro'>('carregando')
   const [excluindo, setExcluindo] = useState(false)
@@ -125,6 +127,39 @@ function PerfilPage({ usuario, favoritos, onAtualizar, onOpen, onContaExcluida }
             Desbloquear não refaz o match: vocês voltam a se ver em Sua contracena e podem dar match de novo.
           </p>
         )}
+      </div>
+
+      <div className="conta-bloco">
+        <h2 className="conta-subtitulo">Seus dados</h2>
+        <p className="conta-texto">
+          Baixe uma cópia de tudo o que o Contracena guarda sobre você: conta, perfil, favoritos, matches, mensagens e
+          sessões.
+        </p>
+        <button
+          className="perfil-botao conta-baixar"
+          disabled={baixando}
+          onClick={async () => {
+            setBaixando(true)
+            setErroDownload('')
+            try {
+              await baixarMeusDados()
+            } catch (falha) {
+              setErroDownload(falha instanceof Error ? falha.message : 'Não deu certo. Tenta de novo?')
+            } finally {
+              setBaixando(false)
+            }
+          }}
+        >
+          {baixando ? 'Preparando...' : 'Baixar meus dados'}
+        </button>
+        {erroDownload && <p className="signup-error">{erroDownload}</p>}
+        <p className="conta-texto">
+          Saiba mais na nossa{' '}
+          <a className="conta-link" href="/?pagina=privacidade" target="_blank" rel="noreferrer">
+            Política de privacidade
+          </a>
+          .
+        </p>
       </div>
 
       <div className="conta-bloco conta-perigo">

@@ -31,7 +31,7 @@ function AvisoDeSessao({ usuario, salaAtual, onAbrir }: AvisoDeSessaoProps) {
     <div className="aviso-sessao" role="status">
       <Avatar nome={sala.dono.nome} fotoUrl={sala.dono.fotoUrl} tamanho={40} />
       <div className="aviso-sessao-texto">
-        <p className="aviso-sessao-quem">{sala.dono.nome.replace(' (teste)', '')} abriu uma sessão</p>
+        <p className="aviso-sessao-quem">{sala.dono.nome.replace(' (teste)', '').split(' ')[0]} está assistindo</p>
         <p className="aviso-sessao-titulo">{sala.titulo}</p>
       </div>
       <button

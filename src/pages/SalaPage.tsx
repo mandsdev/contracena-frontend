@@ -122,10 +122,14 @@ function SalaAberta({ sala, usuario, onVoltar }: { sala: SalaCompleta; usuario: 
           ‹ Sessões
         </button>
         <div className="sala-fim">
-          <h1>Sessão encerrada</h1>
-          <p>{souDono ? 'Você encerrou essa sessão.' : `${primeiroNome(sala.dono.nome)} encerrou essa sessão.`}</p>
+          <h1>Acabou a sessão</h1>
+          <p>
+            {souDono
+              ? 'Você fechou a sessão. Quando quiser, é só abrir outra.'
+              : `${primeiroNome(sala.dono.nome)} fechou a sessão. Que tal abrir uma sua?`}
+          </p>
           <button className="perfil-botao" onClick={onVoltar}>
-            Ver outras sessões
+            Voltar para as sessões
           </button>
         </div>
       </section>
@@ -165,8 +169,8 @@ function SalaAberta({ sala, usuario, onVoltar }: { sala: SalaCompleta; usuario: 
                 <span className="sala-entrar-titulo">Entrar na sessão</span>
                 <span className="sala-entrar-texto">
                   {presentes.length > 1
-                    ? `${presentes.length} pessoas assistindo. Toque para assistir junto.`
-                    : 'Toque para começar. Quem entrar depois cai no mesmo ponto do vídeo.'}
+                    ? `${presentes.length - 1 === 1 ? 'Tem 1 pessoa' : `Tem ${presentes.length - 1} pessoas`} te esperando aqui.`
+                    : 'Quem chegar depois entra no mesmo pedaço do vídeo que você.'}
                 </span>
               </button>
             )}
@@ -189,15 +193,17 @@ function SalaAberta({ sala, usuario, onVoltar }: { sala: SalaCompleta; usuario: 
               </div>
               <span>
                 {presentes.length === 0
-                  ? 'Ninguém assistindo ainda'
+                  ? 'Ninguém por aqui ainda'
                   : presentes.length === 1
-                    ? `${primeiroNome(presentes[0].nome)} está assistindo`
-                    : `${presentes.length} assistindo`}
+                    ? presentes[0].id === usuario.id
+                      ? 'Só você por enquanto'
+                      : `${primeiroNome(presentes[0].nome)} está aqui`
+                    : `${presentes.length} pessoas assistindo`}
               </span>
               {sincronia.aviso && <span className="sala-aviso">{sincronia.aviso}</span>}
             </div>
             {sala.fonte === 'drive' && (
-              <p className="sala-lembrete">Lembrete: compartilhe só vídeos que vocês têm o direito de assistir juntos.</p>
+              <p className="sala-lembrete">Vale só vídeo que vocês podem ver juntos, combinado?</p>
             )}
           </div>
         </div>
@@ -205,7 +211,7 @@ function SalaAberta({ sala, usuario, onVoltar }: { sala: SalaCompleta; usuario: 
         <aside className="sala-chat">
           <h2 className="sala-chat-titulo">Chat da sessão</h2>
           <div className="sala-mensagens">
-            {mensagens.length === 0 && <p className="sala-chat-vazio">Ninguém falou nada ainda.</p>}
+            {mensagens.length === 0 && <p className="sala-chat-vazio">Ninguém comentou ainda. Puxa o assunto!</p>}
             {mensagens.map((mensagem) => {
               const minha = mensagem.de?.id === usuario.id
               return (
@@ -225,7 +231,7 @@ function SalaAberta({ sala, usuario, onVoltar }: { sala: SalaCompleta; usuario: 
             <input
               value={texto}
               onChange={(e) => setTexto(e.target.value)}
-              placeholder="Comente a cena..."
+              placeholder="Comenta a cena..."
               maxLength={500}
               aria-label="Escrever no chat da sessão"
             />

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Usuario } from '../api.ts'
 import Avatar from './Avatar.tsx'
+import type { Documento } from '../legal/config.ts'
 
-export type Page = 'catalogo' | 'cadastro' | 'login' | 'contracena' | 'chat' | 'perfil' | 'sessoes' | 'sala'
+export type Page = 'catalogo' | 'cadastro' | 'login' | 'contracena' | 'chat' | 'perfil' | 'sessoes' | 'sala' | Documento
 
 type NavbarProps = {
   page: Page

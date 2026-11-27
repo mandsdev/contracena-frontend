@@ -39,6 +39,7 @@ function PlayerDoYoutubeNaSala({ videoId, onPronto, onEvento }: Omit<PlayerDaSal
         lugarRef.current.replaceChildren(alvo)
         const criado = new YT.Player(alvo, {
           videoId,
+          host: 'https://www.youtube-nocookie.com',
           width: '100%',
           height: '100%',
           playerVars: { playsinline: 1, rel: 0, modestbranding: 1, origin: window.location.origin },
@@ -133,8 +134,8 @@ function PlayerDoDriveNaSala({ videoId, onPronto, onEvento }: Omit<PlayerDaSalaP
         onPause={() => onEvento('pause')}
         onError={() =>
           setErro(
-            'O Google Drive não liberou esse vídeo. Confira se ele está compartilhado como "qualquer pessoa com o link". ' +
-              'Se o arquivo for muito grande ou muito assistido, o Google pode bloquear por algumas horas.',
+            'O Drive não liberou esse vídeo. Confere se ele está aberto para "qualquer pessoa com o link". ' +
+              'Se for um arquivo muito grande, o Google às vezes segura por algumas horas.',
           )
         }
       />

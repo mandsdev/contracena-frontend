@@ -14,6 +14,10 @@ import ProfileModal from './components/ProfileModal.tsx'
 import SessoesPage from './pages/SessoesPage.tsx'
 import SalaPage from './pages/SalaPage.tsx'
 import AvisoDeSessao from './components/AvisoDeSessao.tsx'
+import Rodape from './components/Rodape.tsx'
+import LegalPage from './pages/LegalPage.tsx'
+import { ehDocumento } from './legal/config.ts'
+import type { Documento } from './legal/config.ts'
 import type { Movie } from './components/MovieCard.tsx'
 import {
   adicionarFavorito,
@@ -103,7 +107,10 @@ function montarPaginaInicial(generos: string[]): FileiraParaBuscar[] {
 }
 
 function App() {
-  const [page, setPage] = useState<Page>('catalogo')
+  const [page, setPage] = useState<Page>(() => {
+    const pedida = new URLSearchParams(window.location.search).get('pagina')
+    return ehDocumento(pedida) ? pedida : 'catalogo'
+  })
   const [favorites, setFavorites] = useState<Movie[]>([])
   const [genre, setGenre] = useState('Todos')
   const [genres, setGenres] = useState<string[]>([])
@@ -236,6 +243,11 @@ function App() {
     setConversaInicial(usuarioId)
     setPage('chat')
     window.scrollTo({ top: 0 })
+  }
+
+  function abrirDocumento(documento: Documento) {
+    irPara(documento)
+    window.history.replaceState(null, '', `?pagina=${documento}`)
   }
 
   function irPara(destino: Page) {
@@ -433,6 +445,10 @@ function App() {
           onConversar={conversarCom}
         />
       )}
+
+      {ehDocumento(page) && <LegalPage documento={page} onTrocar={abrirDocumento} />}
+
+      {page !== 'chat' && page !== 'sala' && <Rodape onAbrirDocumento={abrirDocumento} />}
 
       {selected && (
         <MovieModal

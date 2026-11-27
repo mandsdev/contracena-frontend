@@ -125,7 +125,13 @@ type RespostaDeLogin = {
   usuario: Usuario
 }
 
-export async function cadastrar(dados: { nome: string; email: string; senha: string; generos: string[] }) {
+export async function cadastrar(dados: {
+  nome: string
+  email: string
+  senha: string
+  generos: string[]
+  aceitouTermos: boolean
+}) {
   const resposta = await pedir<RespostaDeLogin>('/cadastro', {
     method: 'POST',
     body: JSON.stringify(dados),
@@ -160,6 +166,23 @@ export async function excluirConta(senha: string) {
   await pedir('/eu', { method: 'DELETE', body: JSON.stringify({ senha }) })
   salvarToken(null)
   fecharTempoReal()
+}
+
+export async function baixarMeusDados() {
+  const token = lerToken()
+  const resposta = await fetch(API_URL + '/eu/dados', {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  })
+  if (!resposta.ok) throw new ErroDaApi('Não consegui juntar seus dados agora. Tenta de novo?', resposta.status)
+  const arquivo = await resposta.blob()
+  const endereco = URL.createObjectURL(arquivo)
+  const link = document.createElement('a')
+  link.href = endereco
+  link.download = 'meus-dados-contracena.json'
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  URL.revokeObjectURL(endereco)
 }
 
 export async function sair() {

@@ -18,6 +18,7 @@ function SignupPage({ genres: opcoes, onCadastro, onIrParaLogin }: SignupPagePro
 
   const [error, setError] = useState('')
   const [enviando, setEnviando] = useState(false)
+  const [aceitou, setAceitou] = useState(false)
 
   function toggleGenre(genre: string) {
     if (genres.includes(genre)) {
@@ -50,11 +51,15 @@ function SignupPage({ genres: opcoes, onCadastro, onIrParaLogin }: SignupPagePro
       setError('Escolha pelo menos um gênero favorito.')
       return
     }
+    if (!aceitou) {
+      setError('Para criar a conta, confirme que tem 18 anos ou mais e que aceita os termos.')
+      return
+    }
 
     setError('')
     setEnviando(true)
     try {
-      const usuario = await cadastrar({ nome: name, email, senha: password, generos: genres })
+      const usuario = await cadastrar({ nome: name, email, senha: password, generos: genres, aceitouTermos: aceitou })
       onCadastro(usuario)
     } catch (erro) {
       setError(erro instanceof Error ? erro.message : 'Não consegui criar a conta.')
@@ -131,6 +136,21 @@ function SignupPage({ genres: opcoes, onCadastro, onIrParaLogin }: SignupPagePro
             </button>
           ))}
         </div>
+
+        <label className="signup-aceite">
+          <input type="checkbox" checked={aceitou} onChange={(e) => setAceitou(e.target.checked)} />
+          <span>
+            Tenho 18 anos ou mais e li e aceito os{' '}
+            <a href="/?pagina=termos" target="_blank" rel="noreferrer">
+              Termos de uso
+            </a>{' '}
+            e a{' '}
+            <a href="/?pagina=privacidade" target="_blank" rel="noreferrer">
+              Política de privacidade
+            </a>
+            .
+          </span>
+        </label>
 
         {error !== '' && <p className="signup-error">{error}</p>}
 

@@ -50,7 +50,7 @@ function SessoesPage({ usuario, onAbrirSala, onIrParaCatalogo }: SessoesPageProp
   async function criar(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (link.trim() === '') {
-      setErro('Cole o link do vídeo.')
+      setErro('Faltou colar o link do vídeo.')
       return
     }
     setErro('')
@@ -59,7 +59,7 @@ function SessoesPage({ usuario, onAbrirSala, onIrParaCatalogo }: SessoesPageProp
       const sala = await criarSala(link, ehDrive ? titulo : '')
       onAbrirSala(sala.id)
     } catch (falha) {
-      setErro(falha instanceof Error ? falha.message : 'Não consegui criar a sessão.')
+      setErro(falha instanceof Error ? falha.message : 'Não consegui abrir a sessão. Tenta de novo?')
       setCriando(false)
     }
   }
@@ -74,15 +74,14 @@ function SessoesPage({ usuario, onAbrirSala, onIrParaCatalogo }: SessoesPageProp
           Assistir <span className="main-title-red">junto</span>
         </h1>
         <p className="matches-subtitle">
-          Abra uma sessão e assista com seus matches ao mesmo tempo: quando alguém dá play ou pausa, acontece para todo
-          mundo.
+          Escolha um vídeo, chame seus matches e assistam juntos. Se alguém pausar, pausa pra todo mundo.
         </p>
       </header>
 
       <form className="sessoes-nova" onSubmit={criar}>
         <h2 className="sessoes-subtitulo">Nova sessão</h2>
         <label className="signup-label">
-          Link do YouTube ou do Google Drive
+          Cole o link do YouTube ou do Google Drive
           <input
             className="signup-input"
             value={link}
@@ -106,8 +105,8 @@ function SessoesPage({ usuario, onAbrirSala, onIrParaCatalogo }: SessoesPageProp
               />
             </label>
             <p className="sessoes-dica">
-              No Drive, o vídeo precisa estar compartilhado como "qualquer pessoa com o link". Use só vídeos que vocês
-              têm o direito de assistir juntos.
+              No Drive, o vídeo precisa estar liberado para "qualquer pessoa com o link". E vale só vídeo que vocês
+              podem ver juntos, tá?
             </p>
           </>
         )}
@@ -116,7 +115,7 @@ function SessoesPage({ usuario, onAbrirSala, onIrParaCatalogo }: SessoesPageProp
 
         <div className="sessoes-nova-botoes">
           <button className="perfil-botao vermelho" type="submit" disabled={criando}>
-            {criando ? 'Criando...' : 'Criar sessão'}
+            {criando ? 'Abrindo...' : 'Abrir sessão'}
           </button>
           <button className="sessoes-trailer" type="button" onClick={onIrParaCatalogo}>
             ou escolha um trailer no catálogo
@@ -134,7 +133,7 @@ function SessoesPage({ usuario, onAbrirSala, onIrParaCatalogo }: SessoesPageProp
             titulo="Dos seus matches"
             salas={dosOutros}
             onAbrir={onAbrirSala}
-            vazio="Nenhum match com sessão aberta agora. Quando alguém abrir, aparece aqui na hora."
+            vazio="Nenhum match assistindo nada agora. Quando alguém abrir uma sessão, ela aparece aqui."
           />
         </>
       )}

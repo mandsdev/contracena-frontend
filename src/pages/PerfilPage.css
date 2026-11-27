@@ -183,3 +183,17 @@
 .conta-perfil {
   margin-top: 32px;
 }
+
+.conta-baixar {
+  margin-top: 16px;
+}
+
+.conta-link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.conta-link:hover {
+  color: var(--red);
+}

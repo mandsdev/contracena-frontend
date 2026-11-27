@@ -1,0 +1,185 @@
+.conta {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 48px 40px 64px;
+}
+
+.conta .matches-header {
+  text-align: center;
+}
+
+.conta .matches-subtitle {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.conta-bloco {
+  padding: 28px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.conta-subtitulo {
+  margin: 0 0 16px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.conta-texto {
+  margin: 12px 0 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.conta-dados {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 10px 16px;
+  margin: 0;
+}
+
+.conta-dados dt {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.conta-dados dd {
+  margin: 0;
+  font-size: 15px;
+}
+
+.conta-bloqueados {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.conta-bloqueados li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.conta-bloqueados span {
+  font-family: var(--font-display);
+  font-size: 22px;
+  text-transform: uppercase;
+}
+
+.conta-bloqueados button,
+.conta-form-botoes button {
+  padding: 8px 14px;
+  border: 1px solid var(--ink);
+  background: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.conta-bloqueados button:hover {
+  background-color: var(--ink);
+  color: var(--paper);
+}
+
+.conta-perigo {
+  border-bottom: none;
+}
+
+.conta-perigo .conta-subtitulo {
+  color: var(--red);
+}
+
+.conta-botao-perigo,
+.conta-form-botoes .conta-botao-perigo {
+  margin-top: 16px;
+  padding: 12px 18px;
+  border: 1px solid var(--red);
+  background: none;
+  color: var(--red);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.conta-botao-perigo:hover {
+  background-color: var(--red);
+  color: #ffffff;
+}
+
+.conta-form-botoes .conta-botao-perigo {
+  margin-top: 0;
+  background-color: var(--red);
+  color: #ffffff;
+}
+
+.conta-botao-perigo:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.conta-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 420px;
+  margin-top: 20px;
+}
+
+.conta-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.conta-check input {
+  accent-color: var(--red);
+}
+
+.conta-form-botoes {
+  display: flex;
+  gap: 8px;
+}
+
+@media (max-width: 760px) {
+  .conta {
+    padding: 32px 16px 48px;
+  }
+
+  .conta .matches-header {
+    padding-bottom: 24px;
+  }
+
+  .conta .matches-title {
+    font-size: clamp(48px, 15vw, 72px);
+  }
+
+  .conta-dados {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .conta-dados dd {
+    margin-bottom: 10px;
+  }
+}
+
+.conta-perfil {
+  margin-top: 32px;
+}

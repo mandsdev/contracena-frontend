@@ -1,0 +1,134 @@
+.signup {
+  display: flex;
+  justify-content: center;
+  padding: 48px 16px;
+}
+
+.signup-card {
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.signup-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 64px;
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+
+.signup-text {
+  margin: 0 0 8px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.signup-label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.signup-input {
+  background-color: #ffffff;
+  border: 1px solid var(--ink);
+  padding: 12px 14px;
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: 15px;
+  outline: none;
+}
+
+.signup-input:focus {
+  border-color: var(--red);
+  box-shadow: 0 0 0 1px var(--red);
+}
+
+.genre-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.genre-chip {
+  background-color: transparent;
+  border: 1px solid var(--ink);
+  padding: 7px 14px;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.genre-chip:hover {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.genre-chip.selected {
+  background-color: var(--ink);
+  color: var(--paper);
+}
+
+.signup-error {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--red);
+}
+
+.signup-submit {
+  margin-top: 8px;
+  background-color: var(--red);
+  color: #ffffff;
+  border: none;
+  padding: 16px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.signup-submit:hover {
+  background-color: var(--ink);
+}
+
+.signup-submit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.signup-switch {
+  margin: 4px 0 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.signup-switch button {
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: inherit;
+  color: var(--red);
+  text-decoration: underline;
+  cursor: pointer;
+}

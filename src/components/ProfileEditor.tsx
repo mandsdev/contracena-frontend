@@ -1,0 +1,266 @@
+import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { atualizarPerfil, enviarImagem, removerImagem, urlDaImagem } from '../api.ts'
+import type { TipoDeImagem, Usuario } from '../api.ts'
+import { prepararImagem } from '../utils/imagem.ts'
+import type { Movie } from './MovieCard.tsx'
+import Avatar from './Avatar.tsx'
+import './ProfileEditor.css'
+
+type ProfileEditorProps = {
+  usuario: Usuario
+  favoritos: Movie[]
+  onAtualizar: (usuario: Usuario) => void
+  onFechar: () => void
+}
+
+const MAXIMO_DE_DESTAQUES = 4
+const LIMITE_DA_BIO = 300
+
+const MEDIDAS: Record<TipoDeImagem, [number, number]> = {
+  foto: [400, 400],
+  banner: [1500, 500],
+}
+
+function ProfileEditor({ usuario, favoritos, onAtualizar, onFechar }: ProfileEditorProps) {
+  const [nome, setNome] = useState(usuario.nome)
+  const [pronomes, setPronomes] = useState(usuario.pronomes)
+  const [cidade, setCidade] = useState(usuario.cidade)
+  const [bio, setBio] = useState(usuario.bio)
+  const [destaques, setDestaques] = useState<number[]>(usuario.destaques.map((f) => f.id as number))
+  const [erro, setErro] = useState('')
+  const [salvando, setSalvando] = useState(false)
+  const [enviandoImagem, setEnviandoImagem] = useState<TipoDeImagem | null>(null)
+
+  const entradaDaFoto = useRef<HTMLInputElement>(null)
+  const entradaDoBanner = useRef<HTMLInputElement>(null)
+
+  const favoritosComId = favoritos.filter((f): f is Movie & { id: number } => f.id !== undefined)
+
+  async function aoEscolherImagem(tipo: TipoDeImagem, event: ChangeEvent<HTMLInputElement>) {
+    const arquivo = event.target.files?.[0]
+    event.target.value = ''
+    if (!arquivo) return
+
+    setErro('')
+    setEnviandoImagem(tipo)
+    try {
+      const [largura, altura] = MEDIDAS[tipo]
+      const imagem = await prepararImagem(arquivo, largura, altura)
+      onAtualizar(await enviarImagem(tipo, imagem))
+    } catch (falha) {
+      setErro(falha instanceof Error ? falha.message : 'Não consegui enviar a imagem.')
+    } finally {
+      setEnviandoImagem(null)
+    }
+  }
+
+  async function aoRemoverImagem(tipo: TipoDeImagem) {
+    setErro('')
+    setEnviandoImagem(tipo)
+    try {
+      onAtualizar(await removerImagem(tipo))
+    } catch (falha) {
+      setErro(falha instanceof Error ? falha.message : 'Não consegui remover a imagem.')
+    } finally {
+      setEnviandoImagem(null)
+    }
+  }
+
+  function alternarDestaque(id: number) {
+    setErro('')
+    if (destaques.includes(id)) {
+      setDestaques(destaques.filter((d) => d !== id))
+    } else if (destaques.length < MAXIMO_DE_DESTAQUES) {
+      setDestaques([...destaques, id])
+    } else {
+      setErro(`Você pode escolher até ${MAXIMO_DE_DESTAQUES} destaques. Tire um para colocar outro.`)
+    }
+  }
+
+  async function salvar(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (nome.trim() === '') {
+      setErro('Seu nome não pode ficar vazio.')
+      return
+    }
+
+    setErro('')
+    setSalvando(true)
+    try {
+      onAtualizar(await atualizarPerfil({ nome, pronomes, cidade, bio, destaques }))
+      onFechar()
+    } catch (falha) {
+      setErro(falha instanceof Error ? falha.message : 'Não consegui salvar.')
+    } finally {
+      setSalvando(false)
+    }
+  }
+
+  const banner = urlDaImagem(usuario.bannerUrl)
+
+  return (
+    <form className="editor" onSubmit={salvar}>
+      <div className="editor-imagens">
+        <div className={banner ? 'editor-banner' : 'editor-banner vazio'}>
+          {banner && <img src={banner} alt="Seu banner" />}
+          <div className="editor-banner-botoes">
+            <button
+              type="button"
+              className="perfil-botao"
+              onClick={() => entradaDoBanner.current?.click()}
+              disabled={enviandoImagem !== null}
+            >
+              {enviandoImagem === 'banner' ? 'Enviando...' : banner ? 'Trocar banner' : 'Escolher banner'}
+            </button>
+            {banner && (
+              <button
+                type="button"
+                className="perfil-botao"
+                onClick={() => aoRemoverImagem('banner')}
+                disabled={enviandoImagem !== null}
+              >
+                Remover
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="editor-foto">
+          <Avatar nome={nome || usuario.nome} fotoUrl={usuario.fotoUrl} tamanho={112} />
+          <div className="editor-foto-botoes">
+            <button
+              type="button"
+              className="perfil-botao"
+              onClick={() => entradaDaFoto.current?.click()}
+              disabled={enviandoImagem !== null}
+            >
+              {enviandoImagem === 'foto' ? 'Enviando...' : usuario.fotoUrl ? 'Trocar foto' : 'Escolher foto'}
+            </button>
+            {usuario.fotoUrl && (
+              <button
+                type="button"
+                className="perfil-botao"
+                onClick={() => aoRemoverImagem('foto')}
+                disabled={enviandoImagem !== null}
+              >
+                Remover
+              </button>
+            )}
+          </div>
+        </div>
+
+        <input
+          ref={entradaDaFoto}
+          type="file"
+          accept="image/*"
+          hidden
+          onChange={(e) => aoEscolherImagem('foto', e)}
+        />
+        <input
+          ref={entradaDoBanner}
+          type="file"
+          accept="image/*"
+          hidden
+          onChange={(e) => aoEscolherImagem('banner', e)}
+        />
+        <p className="editor-dica">A foto é cortada em quadrado e o banner em formato largo (3 por 1), pelo centro.</p>
+      </div>
+
+      <div className="editor-campos">
+        <label className="signup-label">
+          Nome
+          <input className="signup-input" value={nome} onChange={(e) => setNome(e.target.value)} maxLength={40} />
+        </label>
+
+        <div className="editor-dupla">
+          <label className="signup-label">
+            Pronomes
+            <input
+              className="signup-input"
+              value={pronomes}
+              onChange={(e) => setPronomes(e.target.value)}
+              placeholder="ela/dela"
+              maxLength={20}
+            />
+          </label>
+          <label className="signup-label">
+            Cidade
+            <input
+              className="signup-input"
+              value={cidade}
+              onChange={(e) => setCidade(e.target.value)}
+              placeholder="São Paulo"
+              maxLength={60}
+            />
+          </label>
+        </div>
+
+        <label className="signup-label">
+          <span className="editor-rotulo">
+            Descrição
+            <span className={bio.length > LIMITE_DA_BIO - 20 ? 'editor-contador quase' : 'editor-contador'}>
+              {bio.length}/{LIMITE_DA_BIO}
+            </span>
+          </span>
+          <textarea
+            className="signup-input editor-bio"
+            value={bio}
+            onChange={(e) => setBio(e.target.value)}
+            placeholder="Conte um pouco do seu gosto: o filme que te fez chorar, a série que você reassiste todo ano..."
+            maxLength={LIMITE_DA_BIO}
+            rows={4}
+          />
+        </label>
+      </div>
+
+      <div className="editor-destaques">
+        <p className="signup-label">
+          <span className="editor-rotulo">
+            Destaques
+            <span className="editor-contador">
+              {destaques.length}/{MAXIMO_DE_DESTAQUES}
+            </span>
+          </span>
+        </p>
+        {favoritosComId.length === 0 ? (
+          <p className="editor-dica">Favorite filmes e séries no catálogo para escolher seus destaques.</p>
+        ) : (
+          <>
+            <p className="editor-dica">Escolha até 4 favoritos para aparecer em destaque no seu perfil.</p>
+            <div className="editor-destaques-lista">
+              {favoritosComId.map((filme) => {
+                const posicao = destaques.indexOf(filme.id)
+                return (
+                  <button
+                    key={filme.id}
+                    type="button"
+                    className={posicao >= 0 ? 'editor-destaque escolhido' : 'editor-destaque'}
+                    onClick={() => alternarDestaque(filme.id)}
+                    aria-pressed={posicao >= 0}
+                    aria-label={filme.title}
+                  >
+                    <img src={filme.posterUrl} alt="" loading="lazy" />
+                    {posicao >= 0 && <span className="editor-destaque-numero">{posicao + 1}</span>}
+                  </button>
+                )
+              })}
+            </div>
+          </>
+        )}
+      </div>
+
+      {erro && <p className="signup-error">{erro}</p>}
+
+      <div className="editor-botoes">
+        <button type="button" className="perfil-botao" onClick={onFechar}>
+          Cancelar
+        </button>
+        <button type="submit" className="perfil-botao vermelho" disabled={salvando}>
+          {salvando ? 'Salvando...' : 'Salvar perfil'}
+        </button>
+      </div>
+    </form>
+  )
+}
+
+export default ProfileEditor

@@ -10,7 +10,7 @@ type SessoesPageProps = {
   onIrParaCatalogo: () => void
 }
 
-export function capaDaSala(sala: Pick<Sala, 'fonte' | 'videoId'>) {
+function capaDaSala(sala: Pick<Sala, 'fonte' | 'videoId'>) {
   return sala.fonte === 'youtube' ? `https://i.ytimg.com/vi/${sala.videoId}/hqdefault.jpg` : null
 }
 

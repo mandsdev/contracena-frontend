@@ -428,6 +428,7 @@ type Ouvinte = {
 const ouvintes = new Set<Ouvinte>()
 let socket: WebSocket | null = null
 let esperaParaReconectar: ReturnType<typeof setTimeout> | undefined
+let esperaParaFechar: ReturnType<typeof setTimeout> | undefined
 
 function conectarTempoReal() {
   if (socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)) return
@@ -460,13 +461,14 @@ function conectarTempoReal() {
 
 export function ouvirTempoReal(aoReceber: Ouvinte['aoReceber'], aoConectar?: () => void) {
   const ouvinte: Ouvinte = { aoReceber, aoConectar }
+  clearTimeout(esperaParaFechar)
   ouvintes.add(ouvinte)
   if (socket?.readyState === WebSocket.OPEN) aoConectar?.()
   else conectarTempoReal()
 
   return () => {
     ouvintes.delete(ouvinte)
-    if (ouvintes.size === 0) fecharTempoReal()
+    if (ouvintes.size === 0) esperaParaFechar = setTimeout(fecharTempoReal, 300)
   }
 }
 
@@ -480,6 +482,7 @@ export function enviarTempoReal(dados: object) {
 
 export function fecharTempoReal() {
   clearTimeout(esperaParaReconectar)
+  clearTimeout(esperaParaFechar)
   const antigo = socket
   socket = null
   antigo?.close()

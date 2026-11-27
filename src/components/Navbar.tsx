@@ -3,7 +3,7 @@ import type { Usuario } from '../api.ts'
 import Avatar from './Avatar.tsx'
 import type { Documento } from '../legal/config.ts'
 
-export type Page = 'catalogo' | 'cadastro' | 'login' | 'contracena' | 'chat' | 'perfil' | 'sessoes' | 'sala' | Documento
+export type Page = 'catalogo' | 'cadastro' | 'login' | 'contracena' | 'chat' | 'perfil' | 'sessoes' | 'sala' | 'esqueci' | 'redefinir' | Documento
 
 type NavbarProps = {
   page: Page

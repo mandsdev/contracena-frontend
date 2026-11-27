@@ -66,7 +66,7 @@
 
 .match {
   display: grid;
-  grid-template-columns: 180px 1fr;
+  grid-template-columns: 180px minmax(0, 1fr);
   gap: 32px;
   padding: 36px 0;
   border-bottom: 1px solid var(--line);
@@ -107,11 +107,11 @@
 
 .match-nome {
   margin: 0 0 8px;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 40px;
-  line-height: 1;
-  text-transform: uppercase;
+  font-family: var(--font-text);
+  font-weight: 700;
+  font-size: 32px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
 }
 
 .match-generos {
@@ -154,7 +154,7 @@
   }
 
   .match {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
 
@@ -163,7 +163,7 @@
   }
 
   .match-nome {
-    font-size: 30px;
+    font-size: 26px;
   }
 
   .matches-dica {
@@ -296,9 +296,11 @@ button.match-botao:hover:not(:disabled) {
 }
 
 .matches-feitos-nome {
-  font-family: var(--font-display);
-  font-size: 20px;
-  text-transform: uppercase;
+  font-family: var(--font-text);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
 }
 
 .matches-feitos-sintonia {
@@ -387,4 +389,28 @@ button.match-botao:hover:not(:disabled) {
 
 .matches-feitos-pessoa:hover .matches-feitos-nome {
   color: var(--red);
+}
+
+.match-info {
+  min-width: 0;
+}
+
+.matches-feitos-pessoa {
+  min-width: 0;
+}
+
+.matches-feitos-nome {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 760px) {
+  .matches-feitos li {
+    width: 100%;
+  }
+
+  .matches-feitos-pessoa {
+    flex: 1;
+  }
 }

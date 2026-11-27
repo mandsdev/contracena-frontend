@@ -7,9 +7,10 @@ type LoginPageProps = {
   aviso?: string
   onLogin: (usuario: Usuario) => void
   onIrParaCadastro: () => void
+  onEsqueciSenha: () => void
 }
 
-function LoginPage({ aviso, onLogin, onIrParaCadastro }: LoginPageProps) {
+function LoginPage({ aviso, onLogin, onIrParaCadastro, onEsqueciSenha }: LoginPageProps) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -64,6 +65,10 @@ function LoginPage({ aviso, onLogin, onIrParaCadastro }: LoginPageProps) {
             autoComplete="current-password"
           />
         </label>
+
+        <button type="button" className="signup-esqueci" onClick={onEsqueciSenha}>
+          Esqueci minha senha
+        </button>
 
         {error !== '' && <p className="signup-error">{error}</p>}
 

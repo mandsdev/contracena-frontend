@@ -44,7 +44,7 @@
 
 .chat-layout {
   display: grid;
-  grid-template-columns: 300px 1fr;
+  grid-template-columns: 300px minmax(0, 1fr);
   height: max(460px, calc(100vh - 300px));
   margin-top: 32px;
   border: 1px solid var(--ink);
@@ -81,9 +81,11 @@
 }
 
 .chat-contato-nome {
-  font-family: var(--font-display);
-  font-size: 22px;
-  text-transform: uppercase;
+  font-family: var(--font-text);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
 }
 
 .chat-contato-previa {
@@ -111,10 +113,11 @@
 
 .chat-conversa-topo h2 {
   margin: 0;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 26px;
-  text-transform: uppercase;
+  font-family: var(--font-text);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
 }
 
 .chat-voltar {
@@ -529,7 +532,7 @@
   }
 
   .chat-conversa-topo h2 {
-    font-size: 20px;
+    font-size: 16px;
   }
 
   .chat-conversa-topo .match-teste {
@@ -556,5 +559,11 @@
 
   .chat-painel-botoes button {
     flex: 1;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1000px) {
+  .chat-layout {
+    grid-template-columns: 240px minmax(0, 1fr);
   }
 }

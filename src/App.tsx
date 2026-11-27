@@ -7,6 +7,8 @@ import Navbar from './components/Navbar.tsx'
 import type { Page } from './components/Navbar.tsx'
 import SignupPage from './pages/SignupPage.tsx'
 import LoginPage from './pages/LoginPage.tsx'
+import EsqueciSenhaPage from './pages/EsqueciSenhaPage.tsx'
+import RedefinirSenhaPage from './pages/RedefinirSenhaPage.tsx'
 import MatchesPage from './pages/MatchesPage.tsx'
 import ChatPage from './pages/ChatPage.tsx'
 import PerfilPage from './pages/PerfilPage.tsx'
@@ -108,9 +110,16 @@ function montarPaginaInicial(generos: string[]): FileiraParaBuscar[] {
 
 function App() {
   const [page, setPage] = useState<Page>(() => {
-    const pedida = new URLSearchParams(window.location.search).get('pagina')
+    const busca = new URLSearchParams(window.location.search)
+    if (busca.get('redefinir')) return 'redefinir'
+    const pedida = busca.get('pagina')
     return ehDocumento(pedida) ? pedida : 'catalogo'
   })
+  const [tokenDeRedefinicao] = useState(() => new URLSearchParams(window.location.search).get('redefinir') ?? '')
+
+  useEffect(() => {
+    if (tokenDeRedefinicao) window.history.replaceState(null, '', window.location.pathname)
+  }, [tokenDeRedefinicao])
   const [favorites, setFavorites] = useState<Movie[]>([])
   const [genre, setGenre] = useState('Todos')
   const [genres, setGenres] = useState<string[]>([])
@@ -392,7 +401,22 @@ function App() {
       )}
 
       {page === 'login' && (
-        <LoginPage aviso={avisoLogin} onLogin={aoEntrar} onIrParaCadastro={() => irPara('cadastro')} />
+        <LoginPage
+          aviso={avisoLogin}
+          onLogin={aoEntrar}
+          onIrParaCadastro={() => irPara('cadastro')}
+          onEsqueciSenha={() => irPara('esqueci')}
+        />
+      )}
+
+      {page === 'esqueci' && <EsqueciSenhaPage onVoltarParaLogin={() => irPara('login')} />}
+
+      {page === 'redefinir' && (
+        <RedefinirSenhaPage
+          token={tokenDeRedefinicao}
+          onPronto={aoEntrar}
+          onPedirOutroLink={() => irPara('esqueci')}
+        />
       )}
 
       {page === 'contracena' && usuario && (

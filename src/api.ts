@@ -149,6 +149,19 @@ export async function entrar(email: string, senha: string) {
   return resposta.usuario
 }
 
+export function pedirNovaSenha(email: string) {
+  return pedir('/senha/esqueci', { method: 'POST', body: JSON.stringify({ email }) })
+}
+
+export async function redefinirSenha(token: string, senha: string) {
+  const resposta = await pedir<RespostaDeLogin>('/senha/redefinir', {
+    method: 'POST',
+    body: JSON.stringify({ token, senha }),
+  })
+  salvarToken(resposta.token)
+  return resposta.usuario
+}
+
 export async function buscarUsuarioLogado() {
   if (!lerToken()) return null
   try {

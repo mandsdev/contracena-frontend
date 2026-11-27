@@ -77,11 +77,11 @@
   align-items: center;
   gap: 12px;
   margin: 0;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 48px;
-  line-height: 1;
-  text-transform: uppercase;
+  font-family: var(--font-text);
+  font-weight: 700;
+  font-size: 36px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
 }
 
 .perfil-nome .match-teste {
@@ -176,10 +176,11 @@
 }
 
 .perfil-destaque span {
-  font-family: var(--font-display);
-  font-size: 16px;
-  line-height: 1.1;
-  text-transform: uppercase;
+  font-family: var(--font-text);
+  font-size: 14px;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 @media (max-width: 760px) {
@@ -199,7 +200,7 @@
   }
 
   .perfil-nome {
-    font-size: 36px;
+    font-size: 28px;
   }
 
   .perfil-destaques-lista {

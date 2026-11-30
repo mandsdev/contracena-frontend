@@ -29,6 +29,7 @@ import {
   buscarEmAltaNoContracena,
   buscarFilmes,
   buscarGeneros,
+  buscarRecomendacoes,
   buscarTop5,
   buscarUsuarioLogado,
   criarSalaDoTrailer,
@@ -123,6 +124,7 @@ function App() {
     if (tokenDeRedefinicao) window.history.replaceState(null, '', window.location.pathname)
   }, [tokenDeRedefinicao])
   const [favorites, setFavorites] = useState<Movie[]>([])
+  const [recommendations, setRecommendations] = useState<Movie[]>([])
   const [genre, setGenre] = useState('Todos')
   const [genres, setGenres] = useState<string[]>([])
   const [topFive, setTopFive] = useState<Movie[]>([])
@@ -139,6 +141,25 @@ function App() {
   const [erroNosGeneros, setErroNosGeneros] = useState(false)
   const [busca, setBusca] = useState('')
   const [buscaAtiva, setBuscaAtiva] = useState('')
+
+  useEffect(() => {
+    const usuarioId = usuario?.id
+    if (usuarioId === undefined) {
+      setRecommendations([])
+      return
+    }
+    let atual = true
+    buscarRecomendacoes()
+      .then((lista) => {
+        if (atual) setRecommendations(lista)
+      })
+      .catch(() => {
+        if (atual) setRecommendations([])
+      })
+    return () => {
+      atual = false
+    }
+  }, [usuario?.id])
 
   useEffect(() => {
     const espera = setTimeout(() => setBuscaAtiva(busca.trim()), 300)
@@ -328,6 +349,8 @@ function App() {
     try {
       if (jaEra) await removerFavorito(movie.id)
       else await adicionarFavorito(movie.id)
+      const recomendacoes = await buscarRecomendacoes().catch(() => null)
+      if (recomendacoes) setRecommendations(recomendacoes)
     } catch {
       setFavorites(antes)
     }
@@ -363,6 +386,16 @@ function App() {
           </section>
 
           {topFive.length > 0 && <TopFive movies={topFive} onOpen={setSelected} />}
+
+          {usuario && recommendations.length > 0 && (
+            <MovieRow
+              title="Recomendados para você"
+              movies={recommendations}
+              favorites={favoriteTitles}
+              onToggleFavorite={toggleFavorite}
+              onOpen={setSelected}
+            />
+          )}
 
           {favorites.length > 0 && (
             <MovieRow

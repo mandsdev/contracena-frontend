@@ -70,6 +70,10 @@ export function buscarEmAltaNoContracena() {
   return pedir<Movie[]>('/em-alta-contracena')
 }
 
+export function buscarRecomendacoes() {
+  return pedir<Movie[]>('/recomendacoes')
+}
+
 export type Ator = {
   name: string
   character: string

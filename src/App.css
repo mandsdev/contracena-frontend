@@ -1378,3 +1378,144 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+.navbar-contador {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  margin-left: 8px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background-color: var(--red);
+  color: #ffffff;
+  font-family: var(--font-text);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.notificacoes {
+  position: fixed;
+  top: 76px;
+  right: 20px;
+  z-index: 95;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(400px, calc(100vw - 24px));
+}
+
+.notificacao {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 12px 14px;
+  border: 1px solid var(--ink);
+  background-color: #ffffff;
+  box-shadow: 0 12px 32px rgba(17, 17, 17, 0.18);
+  animation: notificacao-entrar 0.25s ease-out;
+}
+
+.notificacao-match {
+  border-color: var(--red);
+  box-shadow: 4px 4px 0 var(--red), 0 12px 32px rgba(17, 17, 17, 0.18);
+}
+
+.notificacao-texto {
+  flex: 1;
+  min-width: 0;
+}
+
+.notificacao-texto p {
+  margin: 0;
+}
+
+.notificacao-titulo {
+  font-family: var(--font-text);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.notificacao-match .notificacao-titulo {
+  color: var(--red);
+}
+
+.notificacao-previa {
+  margin-top: 2px;
+  overflow: hidden;
+  font-family: var(--font-text);
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.notificacao-acoes {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.notificacao-botao {
+  padding: 8px 12px;
+  border: 1px solid var(--red);
+  background-color: var(--red);
+  color: #ffffff;
+  font-family: var(--font-text);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.notificacao-botao:hover {
+  border-color: var(--ink);
+  background-color: var(--ink);
+}
+
+.notificacao-fechar {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+@keyframes notificacao-entrar {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 760px) {
+  .notificacoes {
+    top: 66px;
+    right: 12px;
+    left: 12px;
+    width: auto;
+  }
+
+  .notificacao {
+    padding: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notificacao {
+    animation: none;
+  }
+}

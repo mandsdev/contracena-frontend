@@ -16,6 +16,12 @@ function primeiroNome(nome: string) {
   return nome.replace(' (teste)', '').split(' ')[0]
 }
 
+function horario(criadoEm: string) {
+  const data = new Date(criadoEm.replace(' ', 'T') + 'Z')
+  if (Number.isNaN(data.getTime())) return ''
+  return data.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+}
+
 function SalaPage({ salaId, usuario, onVoltar }: SalaPageProps) {
   const [resultado, setResultado] = useState<{ id: string; sala: SalaCompleta | null; erro: string } | null>(null)
   const sala = resultado?.id === salaId ? resultado.sala : null
@@ -209,17 +215,44 @@ function SalaAberta({ sala, usuario, onVoltar }: { sala: SalaCompleta; usuario: 
         </div>
 
         <aside className="sala-chat">
-          <h2 className="sala-chat-titulo">Chat da sessão</h2>
+          <header className="sala-chat-topo">
+            <h2 className="sala-chat-titulo">Chat</h2>
+            <span className="sala-chat-online">
+              <span className="sala-chat-bolinha" aria-hidden="true" />
+              {presentes.length <= 1 ? 'Só você aqui' : `${presentes.length} pessoas aqui`}
+            </span>
+          </header>
           <div className="sala-mensagens">
-            {mensagens.length === 0 && <p className="sala-chat-vazio">Ninguém comentou ainda. Puxa o assunto!</p>}
-            {mensagens.map((mensagem) => {
+            {mensagens.length === 0 && (
+              <div className="sala-chat-vazio">
+                <p className="sala-chat-vazio-titulo">Nada por aqui ainda</p>
+                <p>Comenta a cena, chuta um palpite ou só manda um oi.</p>
+              </div>
+            )}
+            {mensagens.map((mensagem, indice) => {
               const minha = mensagem.de?.id === usuario.id
+              const anterior = mensagens[indice - 1]
+              const continua = anterior !== undefined && anterior.de?.id === mensagem.de?.id
+              const classes = ['sala-msg', minha ? 'minha' : '', continua ? 'continua' : ''].filter(Boolean).join(' ')
               return (
-                <div key={mensagem.id} className={minha ? 'sala-msg minha' : 'sala-msg'}>
-                  {mensagem.de && <Avatar nome={mensagem.de.nome} fotoUrl={mensagem.de.fotoUrl} tamanho={28} />}
-                  <div>
-                    {!minha && mensagem.de && <span className="sala-msg-autor">{primeiroNome(mensagem.de.nome)}</span>}
-                    <p>{mensagem.texto}</p>
+                <div key={mensagem.id} className={classes}>
+                  {!minha && (
+                    <span className="sala-msg-avatar">
+                      {!continua && (
+                        <Avatar nome={mensagem.de?.nome ?? '?'} fotoUrl={mensagem.de?.fotoUrl} tamanho={30} />
+                      )}
+                    </span>
+                  )}
+                  <div className="sala-msg-corpo">
+                    {!minha && !continua && (
+                      <span className="sala-msg-autor">
+                        {mensagem.de ? primeiroNome(mensagem.de.nome) : 'Conta excluída'}
+                      </span>
+                    )}
+                    <p className="sala-msg-balao">
+                      {mensagem.texto}
+                      <span className="sala-msg-hora">{horario(mensagem.criadoEm)}</span>
+                    </p>
                   </div>
                 </div>
               )

@@ -34,7 +34,16 @@ function ProfileEditor({ usuario, favoritos, onAtualizar, onFechar }: ProfileEdi
   const entradaDaFoto = useRef<HTMLInputElement>(null)
   const entradaDoBanner = useRef<HTMLInputElement>(null)
 
+  const [buscaDosDestaques, setBuscaDosDestaques] = useState('')
+
   const favoritosComId = favoritos.filter((f): f is Movie & { id: number } => f.id !== undefined)
+  const filmesPorId = new Map<number, Movie>()
+  for (const filme of usuario.destaques) if (filme.id !== undefined) filmesPorId.set(filme.id, filme)
+  for (const filme of favoritosComId) filmesPorId.set(filme.id, filme)
+  const termoDaBusca = buscaDosDestaques.trim().toLowerCase()
+  const favoritosFiltrados = termoDaBusca
+    ? favoritosComId.filter((filme) => filme.title.toLowerCase().includes(termoDaBusca))
+    : favoritosComId
 
   async function aoEscolherImagem(tipo: TipoDeImagem, event: ChangeEvent<HTMLInputElement>) {
     const arquivo = event.target.files?.[0]
@@ -226,9 +235,48 @@ function ProfileEditor({ usuario, favoritos, onAtualizar, onFechar }: ProfileEdi
           <p className="editor-dica">Favorite filmes e séries no catálogo para escolher seus destaques.</p>
         ) : (
           <>
-            <p className="editor-dica">Escolha até 4 favoritos para aparecer em destaque no seu perfil.</p>
+            <p className="editor-dica">Toque nos seus favoritos para escolher até 4. Eles aparecem nessa ordem no perfil.</p>
+            <ol className="editor-vagas" aria-label="Seus destaques">
+              {Array.from({ length: MAXIMO_DE_DESTAQUES }, (_, posicao) => {
+                const id = destaques[posicao]
+                const filme = id === undefined ? undefined : filmesPorId.get(id)
+                if (id === undefined) {
+                  return (
+                    <li key={posicao} className="editor-vaga vazia">
+                      <span className="editor-vaga-numero">{posicao + 1}</span>
+                    </li>
+                  )
+                }
+                return (
+                  <li key={posicao} className="editor-vaga">
+                    {filme && <img src={filme.posterUrl} alt={filme.title} />}
+                    <span className="editor-vaga-numero">{posicao + 1}</span>
+                    <button
+                      type="button"
+                      className="editor-vaga-tirar"
+                      onClick={() => alternarDestaque(id)}
+                      aria-label={`Tirar ${filme?.title ?? 'este título'} dos destaques`}
+                    >
+                      ×
+                    </button>
+                  </li>
+                )
+              })}
+            </ol>
+
+            {favoritosComId.length > 8 && (
+              <input
+                className="signup-input editor-busca"
+                type="search"
+                value={buscaDosDestaques}
+                onChange={(e) => setBuscaDosDestaques(e.target.value)}
+                placeholder={`Buscar entre seus ${favoritosComId.length} favoritos`}
+                aria-label="Buscar nos seus favoritos"
+              />
+            )}
+
             <div className="editor-destaques-lista">
-              {favoritosComId.map((filme) => {
+              {favoritosFiltrados.map((filme) => {
                 const posicao = destaques.indexOf(filme.id)
                 return (
                   <button
@@ -237,13 +285,18 @@ function ProfileEditor({ usuario, favoritos, onAtualizar, onFechar }: ProfileEdi
                     className={posicao >= 0 ? 'editor-destaque escolhido' : 'editor-destaque'}
                     onClick={() => alternarDestaque(filme.id)}
                     aria-pressed={posicao >= 0}
-                    aria-label={filme.title}
                   >
-                    <img src={filme.posterUrl} alt="" loading="lazy" />
-                    {posicao >= 0 && <span className="editor-destaque-numero">{posicao + 1}</span>}
+                    <span className="editor-destaque-capa">
+                      <img src={filme.posterUrl} alt="" loading="lazy" />
+                      {posicao >= 0 && <span className="editor-destaque-numero">{posicao + 1}</span>}
+                    </span>
+                    <span className="editor-destaque-titulo">{filme.title}</span>
                   </button>
                 )
               })}
+              {favoritosFiltrados.length === 0 && (
+                <p className="editor-dica editor-sem-resultado">Nenhum favorito com esse nome.</p>
+              )}
             </div>
           </>
         )}

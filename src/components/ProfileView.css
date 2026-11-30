@@ -189,6 +189,14 @@
     margin-top: -48px;
   }
 
+  .perfil-acoes {
+    padding-bottom: 0;
+  }
+
+  .perfil-acoes .perfil-botao {
+    padding: 8px 14px;
+  }
+
   .perfil-avatar .avatar {
     width: 96px !important;
     height: 96px !important;
@@ -236,13 +244,13 @@
 }
 
 .perfil-botao {
-  padding: 10px 16px;
+  padding: 9px 16px;
   border: 1px solid var(--ink);
   background-color: var(--paper);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
+  font-family: var(--font-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
   cursor: pointer;
 }
 

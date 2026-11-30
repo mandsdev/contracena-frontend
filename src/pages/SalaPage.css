@@ -158,8 +158,8 @@
   align-items: center;
   gap: 10px 14px;
   margin-top: 14px;
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-family: var(--font-text);
+  font-size: 14px;
   color: var(--muted);
 }
 
@@ -193,64 +193,146 @@
   flex-direction: column;
   height: min(620px, calc(100vh - 140px));
   border: 1px solid var(--ink);
+  background-color: #ffffff;
+}
+
+.sala-chat-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--ink);
+  background-color: var(--paper);
 }
 
 .sala-chat-titulo {
   margin: 0;
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--ink);
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-text);
+  font-size: 17px;
   font-weight: 700;
-  letter-spacing: 2px;
-  text-transform: uppercase;
+}
+
+.sala-chat-online {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-text);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.sala-chat-bolinha {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #1f9d55;
 }
 
 .sala-mensagens {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 14px 16px;
+  gap: 10px;
+  padding: 16px;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .sala-chat-vazio {
   margin: auto 0;
-  font-family: var(--font-mono);
-  font-size: 12px;
+  padding: 0 12px;
   text-align: center;
+  font-family: var(--font-text);
+  font-size: 14px;
+  line-height: 1.5;
   color: var(--muted);
+}
+
+.sala-chat-vazio p {
+  margin: 0;
+}
+
+.sala-chat-vazio-titulo {
+  margin-bottom: 4px;
+  font-weight: 700;
+  color: var(--ink);
 }
 
 .sala-msg {
   display: flex;
-  align-items: flex-start;
+  align-items: flex-end;
   gap: 8px;
+  max-width: 88%;
+}
+
+.sala-msg.continua {
+  margin-top: -6px;
 }
 
 .sala-msg.minha {
-  flex-direction: row-reverse;
-  text-align: right;
+  align-self: flex-end;
+  justify-content: flex-end;
 }
 
-.sala-msg p {
+.sala-msg-avatar {
+  flex-shrink: 0;
+  width: 30px;
+  align-self: flex-start;
+}
+
+.sala-msg-corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.sala-msg.minha .sala-msg-corpo {
+  align-items: flex-end;
+}
+
+.sala-msg-autor {
+  padding-left: 2px;
+  font-family: var(--font-text);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.sala-msg-balao {
   margin: 0;
-  font-size: 14px;
-  line-height: 1.45;
+  padding: 8px 12px;
+  border: 1px solid var(--ink);
+  border-radius: 14px 14px 14px 4px;
+  background-color: var(--paper);
+  font-family: var(--font-text);
+  font-size: 15px;
+  line-height: 1.4;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-.sala-msg-autor {
-  display: block;
-  margin-bottom: 2px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: var(--red);
+.sala-msg.continua .sala-msg-balao {
+  border-radius: 4px 14px 14px 4px;
+}
+
+.sala-msg.minha .sala-msg-balao {
+  border-color: var(--red);
+  border-radius: 14px 14px 4px 14px;
+  background-color: var(--red);
+  color: #ffffff;
+}
+
+.sala-msg.minha.continua .sala-msg-balao {
+  border-radius: 14px 4px 4px 14px;
+}
+
+.sala-msg-hora {
+  margin-left: 8px;
+  font-size: 11px;
+  opacity: 0.65;
+  white-space: nowrap;
 }
 
 .sala-erro {
@@ -265,7 +347,7 @@
 .sala-envio input {
   flex: 1;
   min-width: 0;
-  padding: 14px 16px;
+  padding: 15px 16px;
   border: none;
   background-color: #ffffff;
   font-family: var(--font-text);
@@ -279,9 +361,9 @@
   border-left: 1px solid var(--ink);
   background-color: var(--red);
   color: #ffffff;
-  font-family: var(--font-display);
-  font-size: 18px;
-  text-transform: uppercase;
+  font-family: var(--font-text);
+  font-size: 15px;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -332,8 +414,8 @@
   }
 
   .sala-topo-acoes .perfil-botao {
-    padding: 8px 10px;
-    font-size: 10px;
+    padding: 8px 12px;
+    font-size: 13px;
   }
 
   .sala-info {
@@ -341,8 +423,13 @@
   }
 
   .sala-chat {
-    height: 60vh;
+    height: 65vh;
+    min-height: 360px;
     margin: 0 16px;
+  }
+
+  .sala-msg {
+    max-width: 92%;
   }
 
   .sala-entrar-titulo {

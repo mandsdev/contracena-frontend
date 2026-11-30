@@ -16,6 +16,7 @@ import ProfileModal from './components/ProfileModal.tsx'
 import SessoesPage from './pages/SessoesPage.tsx'
 import SalaPage from './pages/SalaPage.tsx'
 import AvisoDeSessao from './components/AvisoDeSessao.tsx'
+import Notificacoes from './components/Notificacoes.tsx'
 import Rodape from './components/Rodape.tsx'
 import LegalPage from './pages/LegalPage.tsx'
 import ModeracaoPage from './pages/ModeracaoPage.tsx'
@@ -131,6 +132,7 @@ function App() {
   const [avisoLogin, setAvisoLogin] = useState('')
   const [conversaInicial, setConversaInicial] = useState<number | null>(null)
   const [perfilAberto, setPerfilAberto] = useState<number | null>(null)
+  const [naoLidas, setNaoLidas] = useState(0)
   const [salaAberta, setSalaAberta] = useState<string | null>(() =>
     new URLSearchParams(window.location.search).get('sessao'),
   )
@@ -255,9 +257,14 @@ function App() {
     abrirSessao(sala.id)
   }
 
+  useEffect(() => {
+    document.title = naoLidas > 0 ? `(${naoLidas}) Contracena` : 'Contracena'
+  }, [naoLidas])
+
   function conversarCom(usuarioId: number) {
     setPerfilAberto(null)
     setConversaInicial(usuarioId)
+    setNaoLidas(0)
     setPage('chat')
     window.scrollTo({ top: 0 })
   }
@@ -271,6 +278,7 @@ function App() {
     if (destino !== 'login') setAvisoLogin('')
     if (destino !== 'sala' && window.location.search) window.history.replaceState(null, '', window.location.pathname)
     if (destino !== 'chat') setConversaInicial(null)
+    if (destino === 'chat') setNaoLidas(0)
     setPage(destino)
     window.scrollTo({ top: 0 })
   }
@@ -291,6 +299,7 @@ function App() {
     await sair().catch(() => {})
     setUsuario(null)
     setFavorites([])
+    setNaoLidas(0)
     irPara('catalogo')
   }
 
@@ -331,7 +340,7 @@ function App() {
 
   return (
     <>
-      <Navbar page={page} onNavigate={irPara} usuario={usuario} onSair={aoSair} />
+      <Navbar page={page} onNavigate={irPara} usuario={usuario} onSair={aoSair} naoLidas={naoLidas} />
 
       {page === 'catalogo' && (
         <>
@@ -457,6 +466,17 @@ function App() {
       )}
 
       {usuario && <AvisoDeSessao usuario={usuario} salaAtual={page === 'sala' ? salaAberta : null} onAbrir={abrirSessao} />}
+
+      {usuario && (
+        <Notificacoes
+          usuario={usuario}
+          naTelaDeConversas={page === 'chat'}
+          onAbrirConversa={conversarCom}
+          onMensagemNova={() => {
+            if (page !== 'chat') setNaoLidas((total) => total + 1)
+          }}
+        />
+      )}
 
       {page === 'perfil' && usuario && (
         <PerfilPage

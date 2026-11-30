@@ -406,7 +406,8 @@ export function enviarMensagemNaSala(salaId: string, texto: string) {
 }
 
 export type AvisoDoServidor =
-  | { tipo: 'mensagem'; conversaCom: number; mensagem: Mensagem }
+  | { tipo: 'mensagem'; conversaCom: number; mensagem: Mensagem; de?: Pessoa }
+  | { tipo: 'match'; pessoa: Pessoa }
   | {
       tipo: 'sala:estado'
       sala: string

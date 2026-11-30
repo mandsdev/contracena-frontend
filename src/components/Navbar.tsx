@@ -10,9 +10,10 @@ type NavbarProps = {
   onNavigate: (page: Page) => void
   usuario: Usuario | null
   onSair: () => void
+  naoLidas?: number
 }
 
-function Navbar({ page, onNavigate, usuario, onSair }: NavbarProps) {
+function Navbar({ page, onNavigate, usuario, onSair, naoLidas = 0 }: NavbarProps) {
   const [menuAberto, setMenuAberto] = useState(false)
   const [paginaDoMenu, setPaginaDoMenu] = useState(page)
   const navRef = useRef<HTMLElement>(null)
@@ -65,6 +66,11 @@ function Navbar({ page, onNavigate, usuario, onSair }: NavbarProps) {
           <span />
         </span>
         {menuAberto ? 'Fechar' : 'Menu'}
+        {naoLidas > 0 && !menuAberto && (
+          <span className="navbar-contador" aria-label={`${naoLidas} mensagens novas`}>
+            {naoLidas > 9 ? '9+' : naoLidas}
+          </span>
+        )}
       </button>
 
       <div id="menu-principal" className={menuAberto ? 'navbar-links aberto' : 'navbar-links'}>
@@ -79,6 +85,7 @@ function Navbar({ page, onNavigate, usuario, onSair }: NavbarProps) {
             </button>
             <button className={classe('chat')} onClick={() => ir('chat')}>
               Conversas
+              {naoLidas > 0 && <span className="navbar-contador">{naoLidas > 9 ? '9+' : naoLidas}</span>}
             </button>
             <button
               className={page === 'sessoes' || page === 'sala' ? 'navbar-link active' : 'navbar-link'}

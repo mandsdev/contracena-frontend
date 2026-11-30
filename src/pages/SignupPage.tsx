@@ -39,8 +39,8 @@ function SignupPage({ genres: opcoes, onCadastro, onIrParaLogin }: SignupPagePro
       setError('Digite um e-mail válido.')
       return
     }
-    if (password.length < 6) {
-      setError('A senha precisa ter pelo menos 6 caracteres.')
+    if (password.length < 8) {
+      setError('A senha precisa ter pelo menos 8 caracteres.')
       return
     }
     if (password !== confirmPassword) {
@@ -107,7 +107,7 @@ function SignupPage({ genres: opcoes, onCadastro, onIrParaLogin }: SignupPagePro
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="Mínimo de 6 caracteres"
+            placeholder="Mínimo de 8 caracteres"
             autoComplete="new-password"
           />
         </label>

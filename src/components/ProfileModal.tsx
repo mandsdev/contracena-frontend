@@ -13,19 +13,19 @@ type ProfileModalProps = {
 }
 
 function ProfileModal({ usuarioId, pausado, onClose, onOpen, onConversar }: ProfileModalProps) {
-  const [perfil, setPerfil] = useState<PerfilPublico | null>(null)
-  const [erro, setErro] = useState('')
+  const [resultado, setResultado] = useState<{ id: number; perfil: PerfilPublico | null; erro: string } | null>(null)
+  const perfil = resultado?.id === usuarioId ? resultado.perfil : null
+  const erro = resultado?.id === usuarioId ? resultado.erro : ''
 
   useEffect(() => {
     let atual = true
-    setPerfil(null)
-    setErro('')
     buscarPerfil(usuarioId)
       .then((dados) => {
-        if (atual) setPerfil(dados)
+        if (atual) setResultado({ id: usuarioId, perfil: dados, erro: '' })
       })
       .catch((falha) => {
-        if (atual) setErro(falha instanceof Error ? falha.message : 'Não consegui abrir esse perfil.')
+        const mensagem = falha instanceof Error ? falha.message : 'Não consegui abrir esse perfil.'
+        if (atual) setResultado({ id: usuarioId, perfil: null, erro: mensagem })
       })
     return () => {
       atual = false

@@ -25,12 +25,14 @@ function PlayerDoYoutubeNaSala({ videoId, onPronto, onEvento }: Omit<PlayerDaSal
   const lugarRef = useRef<HTMLDivElement>(null)
   const [erro, setErro] = useState('')
   const callbacks = useRef({ onPronto, onEvento })
-  callbacks.current = { onPronto, onEvento }
+
+  useEffect(() => {
+    callbacks.current = { onPronto, onEvento }
+  })
 
   useEffect(() => {
     let player: PlayerDoYoutube | null = null
     let cancelado = false
-    setErro('')
 
     carregarApiDoYoutube()
       .then((YT) => {
@@ -90,20 +92,24 @@ function PlayerDoYoutubeNaSala({ videoId, onPronto, onEvento }: Omit<PlayerDaSal
 function PlayerDoDriveNaSala({ videoId, onPronto, onEvento }: Omit<PlayerDaSalaProps, 'fonte'>) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const [erro, setErro] = useState('')
+  const callbacks = useRef({ onPronto, onEvento })
+
+  useEffect(() => {
+    callbacks.current = { onPronto, onEvento }
+  })
 
   const endereco = `https://drive.usercontent.google.com/download?id=${encodeURIComponent(videoId)}&export=download&confirm=t`
 
   useEffect(() => {
     const video = videoRef.current
     if (!video) return
-    setErro('')
     const tocarDeVerdade = () => {
       video.play().catch(() => {
         video.muted = true
         video.play().catch(() => {})
       })
     }
-    onPronto({
+    callbacks.current.onPronto({
       tocar: tocarDeVerdade,
       pausar: () => video.pause(),
       irPara: (segundos) => {
@@ -130,8 +136,8 @@ function PlayerDoDriveNaSala({ videoId, onPronto, onEvento }: Omit<PlayerDaSalaP
         controls
         playsInline
         preload="metadata"
-        onPlay={() => onEvento('play')}
-        onPause={() => onEvento('pause')}
+        onPlay={() => callbacks.current.onEvento('play')}
+        onPause={() => callbacks.current.onEvento('pause')}
         onError={() =>
           setErro(
             'O Drive não liberou esse vídeo. Confere se ele está aberto para "qualquer pessoa com o link". ' +
@@ -147,7 +153,11 @@ function PlayerDoDriveNaSala({ videoId, onPronto, onEvento }: Omit<PlayerDaSalaP
 function PlayerDaSala({ fonte, ...resto }: PlayerDaSalaProps) {
   return (
     <div className="player">
-      {fonte === 'youtube' ? <PlayerDoYoutubeNaSala {...resto} /> : <PlayerDoDriveNaSala {...resto} />}
+      {fonte === 'youtube' ? (
+        <PlayerDoYoutubeNaSala key={resto.videoId} {...resto} />
+      ) : (
+        <PlayerDoDriveNaSala key={resto.videoId} {...resto} />
+      )}
     </div>
   )
 }

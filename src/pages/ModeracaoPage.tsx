@@ -25,7 +25,6 @@ function ModeracaoPage() {
   const [status, setStatus] = useState<'carregando' | 'pronto' | 'erro'>('carregando')
 
   const carregar = useCallback(async (qual: Aba) => {
-    setStatus('carregando')
     try {
       if (qual === 'suspensos') {
         setSuspensos(await buscarSuspensos())
@@ -46,6 +45,12 @@ function ModeracaoPage() {
     carregar(aba)
   }, [aba, carregar])
 
+  function trocarAba(nova: Aba) {
+    if (nova === aba) return
+    setStatus('carregando')
+    setAba(nova)
+  }
+
   return (
     <section className="moderacao">
       <header className="matches-header moderacao-header">
@@ -56,13 +61,13 @@ function ModeracaoPage() {
       </header>
 
       <nav className="legal-abas moderacao-abas" aria-label="Seções da moderação">
-        <button className={aba === 'aberta' ? 'legal-aba ativa' : 'legal-aba'} onClick={() => setAba('aberta')}>
+        <button className={aba === 'aberta' ? 'legal-aba ativa' : 'legal-aba'} onClick={() => trocarAba('aberta')}>
           Abertas{abertas > 0 ? ` (${abertas})` : ''}
         </button>
-        <button className={aba === 'resolvida' ? 'legal-aba ativa' : 'legal-aba'} onClick={() => setAba('resolvida')}>
+        <button className={aba === 'resolvida' ? 'legal-aba ativa' : 'legal-aba'} onClick={() => trocarAba('resolvida')}>
           Resolvidas
         </button>
-        <button className={aba === 'suspensos' ? 'legal-aba ativa' : 'legal-aba'} onClick={() => setAba('suspensos')}>
+        <button className={aba === 'suspensos' ? 'legal-aba ativa' : 'legal-aba'} onClick={() => trocarAba('suspensos')}>
           Contas suspensas
         </button>
       </nav>

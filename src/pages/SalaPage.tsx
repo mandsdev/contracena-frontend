@@ -17,21 +17,21 @@ function primeiroNome(nome: string) {
 }
 
 function SalaPage({ salaId, usuario, onVoltar }: SalaPageProps) {
-  const [sala, setSala] = useState<SalaCompleta | null>(null)
-  const [erro, setErro] = useState('')
+  const [resultado, setResultado] = useState<{ id: string; sala: SalaCompleta | null; erro: string } | null>(null)
+  const sala = resultado?.id === salaId ? resultado.sala : null
+  const erro = resultado?.id === salaId ? resultado.erro : ''
 
   useEffect(() => {
     let atual = true
-    setSala(null)
-    setErro('')
     abrirSala(salaId)
       .then((dados) => {
         if (!atual) return
-        if (!dados.ativa) setErro('Essa sessão já foi encerrada.')
-        else setSala(dados)
+        if (!dados.ativa) setResultado({ id: salaId, sala: null, erro: 'Essa sessão já foi encerrada.' })
+        else setResultado({ id: salaId, sala: dados, erro: '' })
       })
       .catch((falha) => {
-        if (atual) setErro(falha instanceof Error ? falha.message : 'Não consegui abrir a sessão.')
+        const mensagem = falha instanceof Error ? falha.message : 'Não consegui abrir a sessão.'
+        if (atual) setResultado({ id: salaId, sala: null, erro: mensagem })
       })
     return () => {
       atual = false

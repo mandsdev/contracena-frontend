@@ -23,7 +23,9 @@ function MatchesPage({
   onVerPerfil,
 }: MatchesPageProps) {
   const [matches, setMatches] = useState<Match[]>([])
-  const [status, setStatus] = useState<'carregando' | 'pronto' | 'erro'>('carregando')
+  const chaveDaBusca = `${usuario.id}-${totalFavoritos}`
+  const [carga, setCarga] = useState<{ chave: string; status: 'pronto' | 'erro' } | null>(null)
+  const status = carga?.chave === chaveDaBusca ? carga.status : 'carregando'
   const [novoMatch, setNovoMatch] = useState<string | null>(null)
   const [enviando, setEnviando] = useState<number | null>(null)
 
@@ -58,20 +60,19 @@ function MatchesPage({
 
   useEffect(() => {
     let atual = true
-    setStatus('carregando')
     buscarMatches()
       .then((lista) => {
         if (!atual) return
         setMatches(lista)
-        setStatus('pronto')
+        setCarga({ chave: chaveDaBusca, status: 'pronto' })
       })
       .catch(() => {
-        if (atual) setStatus('erro')
+        if (atual) setCarga({ chave: chaveDaBusca, status: 'erro' })
       })
     return () => {
       atual = false
     }
-  }, [usuario.id, totalFavoritos])
+  }, [chaveDaBusca])
 
   return (
     <section className="matches">

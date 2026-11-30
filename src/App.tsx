@@ -134,7 +134,7 @@ function App() {
   const [salaAberta, setSalaAberta] = useState<string | null>(() =>
     new URLSearchParams(window.location.search).get('sessao'),
   )
-  const [status, setStatus] = useState<'carregando' | 'pronto' | 'erro'>('carregando')
+  const [erroNosGeneros, setErroNosGeneros] = useState(false)
   const [busca, setBusca] = useState('')
   const [buscaAtiva, setBuscaAtiva] = useState('')
 
@@ -150,7 +150,7 @@ function App() {
 
     buscarGeneros()
       .then(setGenres)
-      .catch(() => setStatus('erro'))
+      .catch(() => setErroNosGeneros(true))
 
     buscarUsuarioLogado()
       .then((logado) => {
@@ -166,6 +166,14 @@ function App() {
       })
       .catch(() => setUsuario(null))
   }, [])
+
+  const chaveDoCatalogo = `${genre}|${buscaAtiva}|${genres.join(',')}`
+  const [cargaDoCatalogo, setCargaDoCatalogo] = useState<{ chave: string; status: 'pronto' | 'erro' } | null>(null)
+  const status = erroNosGeneros
+    ? 'erro'
+    : cargaDoCatalogo?.chave === chaveDoCatalogo
+      ? cargaDoCatalogo.status
+      : 'carregando'
 
   useEffect(() => {
     if (genres.length === 0) return
@@ -195,7 +203,6 @@ function App() {
           ]
 
     let atual = true
-    setStatus('carregando')
 
     Promise.all(
       fileiras.map((fileira) => {
@@ -222,16 +229,16 @@ function App() {
 
         const minimo = buscaAtiva ? 1 : 5
         setRows(semRepetidos.filter((fileira) => fileira.movies.length >= minimo))
-        setStatus('pronto')
+        setCargaDoCatalogo({ chave: chaveDoCatalogo, status: 'pronto' })
       })
       .catch(() => {
-        if (atual) setStatus('erro')
+        if (atual) setCargaDoCatalogo({ chave: chaveDoCatalogo, status: 'erro' })
       })
 
     return () => {
       atual = false
     }
-  }, [genre, genres, buscaAtiva])
+  }, [genre, genres, buscaAtiva, chaveDoCatalogo])
 
   function abrirSessao(salaId: string) {
     setSelected(null)

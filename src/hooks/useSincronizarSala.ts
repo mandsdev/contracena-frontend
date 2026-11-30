@@ -26,7 +26,12 @@ export function useSincronizarSala(
 ) {
   const controle = useRef<ControleDoPlayer | null>(null)
   const estado = useRef<EstadoDaSala>(inicial.estado)
-  const diferencaDoRelogio = useRef(inicial.agora - Date.now())
+  const diferencaDoRelogio = useRef(0)
+  const agoraNoServidor = inicial.agora
+
+  useEffect(() => {
+    diferencaDoRelogio.current = agoraNoServidor - Date.now()
+  }, [agoraNoServidor])
   const ignorarAte = useRef(0)
   const entrou = useRef(false)
   const ultimaLeitura = useRef<Leitura | null>(null)

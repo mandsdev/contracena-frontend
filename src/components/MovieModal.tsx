@@ -20,8 +20,12 @@ function formatarDuracao(minutos?: number | null) {
 }
 
 function MovieModal({ movie, isFavorite, onToggleFavorite, onClose, onAssistirJunto }: MovieModalProps) {
-  const [detalhes, setDetalhes] = useState<MovieDetails | null>(null)
-  const [erro, setErro] = useState(false)
+  const [resultado, setResultado] = useState<{ id: number; detalhes: MovieDetails | null; erro: boolean } | null>(
+    null,
+  )
+  const doFilmeAtual = resultado !== null && resultado.id === movie.id ? resultado : null
+  const detalhes = doFilmeAtual?.detalhes ?? null
+  const erro = doFilmeAtual?.erro ?? false
   const [abrindoSessao, setAbrindoSessao] = useState(false)
   const [erroSessao, setErroSessao] = useState('')
 
@@ -38,12 +42,19 @@ function MovieModal({ movie, isFavorite, onToggleFavorite, onClose, onAssistirJu
   }
 
   useEffect(() => {
-    if (movie.id === undefined) return
-    setDetalhes(null)
-    setErro(false)
-    buscarDetalhes(movie.id)
-      .then(setDetalhes)
-      .catch(() => setErro(true))
+    const id = movie.id
+    if (id === undefined) return
+    let atual = true
+    buscarDetalhes(id)
+      .then((dados) => {
+        if (atual) setResultado({ id, detalhes: dados, erro: false })
+      })
+      .catch(() => {
+        if (atual) setResultado({ id, detalhes: null, erro: true })
+      })
+    return () => {
+      atual = false
+    }
   }, [movie.id])
 
   useEffect(() => {

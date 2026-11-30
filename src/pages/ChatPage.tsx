@@ -45,7 +45,17 @@ function ChatPage({ usuario, conversaInicial, onIrParaContracena, onVerPerfil }:
   const [aviso, setAviso] = useState('')
   const [opcoes, setOpcoes] = useState(false)
 
+  const [conversaAnterior, setConversaAnterior] = useState(aberta)
   const abertaRef = useRef<number | null>(aberta)
+
+  if (conversaAnterior !== aberta) {
+    setConversaAnterior(aberta)
+    setAcao(null)
+    setOpcoes(false)
+    setErroAcao('')
+    setMensagens([])
+    setErroEnvio('')
+  }
   const fimRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -63,13 +73,8 @@ function ChatPage({ usuario, conversaInicial, onIrParaContracena, onVerPerfil }:
   }, [usuario.id])
 
   useEffect(() => {
-    setAcao(null)
-    setOpcoes(false)
-    setErroAcao('')
     if (aberta === null) return
     let atual = true
-    setMensagens([])
-    setErroEnvio('')
     buscarMensagens(aberta)
       .then((lista) => {
         if (atual) setMensagens(lista)

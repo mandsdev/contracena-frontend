@@ -14,11 +14,13 @@ type NavbarProps = {
 
 function Navbar({ page, onNavigate, usuario, onSair }: NavbarProps) {
   const [menuAberto, setMenuAberto] = useState(false)
+  const [paginaDoMenu, setPaginaDoMenu] = useState(page)
   const navRef = useRef<HTMLElement>(null)
 
-  useEffect(() => {
+  if (paginaDoMenu !== page) {
+    setPaginaDoMenu(page)
     setMenuAberto(false)
-  }, [page])
+  }
 
   useEffect(() => {
     if (!menuAberto) return

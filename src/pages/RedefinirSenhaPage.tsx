@@ -18,8 +18,8 @@ function RedefinirSenhaPage({ token, onPronto, onPedirOutroLink }: RedefinirSenh
 
   async function salvar(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (senha.length < 6) {
-      setErro('A senha precisa ter pelo menos 6 caracteres.')
+    if (senha.length < 8) {
+      setErro('A senha precisa ter pelo menos 8 caracteres.')
       return
     }
     if (senha !== confirmacao) {

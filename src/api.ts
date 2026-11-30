@@ -435,10 +435,11 @@ function conectarTempoReal() {
   const token = lerToken()
   if (!token || ouvintes.size === 0) return
 
-  const novo = new WebSocket(`${WEBSOCKET_URL}?token=${encodeURIComponent(token)}`)
+  const novo = new WebSocket(WEBSOCKET_URL)
   socket = novo
 
   novo.onopen = () => {
+    novo.send(JSON.stringify({ tipo: 'entrar', token }))
     ouvintes.forEach((o) => o.aoConectar?.())
   }
 

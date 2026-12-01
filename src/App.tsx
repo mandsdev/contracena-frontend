@@ -147,6 +147,7 @@ function App() {
   const [conversaInicial, setConversaInicial] = useState<number | null>(null)
   const [perfilAberto, setPerfilAberto] = useState<number | null>(null)
   const [naoLidas, setNaoLidas] = useState(0)
+  const [avisoDeNascimentoFechado, setAvisoDeNascimentoFechado] = useState(false)
   const [salaAberta, setSalaAberta] = useState<string | null>(() =>
     new URLSearchParams(window.location.search).get('sessao'),
   )
@@ -403,6 +404,20 @@ function App() {
   return (
     <>
       <Navbar page={page} onNavigate={irPara} usuario={usuario} onSair={aoSair} naoLidas={naoLidas} />
+      {usuario && !usuario.nascimento && !avisoDeNascimentoFechado && page !== 'perfil' && (
+        <div className="match-aviso aviso-completar-perfil" role="status">
+          <p>
+            <strong>{t('Complete seu perfil:')}</strong>
+            {t('adicione sua data de nascimento para a sua idade aparecer.')}{' '}
+            <button className="aviso-completar-perfil-link" onClick={() => irPara('perfil')}>
+              {t('Ir para o perfil')}
+            </button>
+          </p>
+          <button onClick={() => setAvisoDeNascimentoFechado(true)} aria-label={t('Fechar aviso')}>
+            ×
+          </button>
+        </div>
+      )}
       <Fragment key={idioma}>
 
         {page === 'catalogo' && (

@@ -199,9 +199,16 @@ function SalaAberta({ sala, usuario, onVoltar }: { sala: SalaCompleta; usuario: 
             <h1 className="sala-titulo">{sala.titulo}</h1>
             <div className="sala-pessoas">
               <div className="sala-avatares">
-                {presentes.slice(0, 6).map((pessoa) => (
-                  <Avatar key={pessoa.id} nome={pessoa.nome} fotoUrl={pessoa.fotoUrl} tamanho={30} />
-                ))}
+                {presentes.slice(0, 6).map((pessoa) => {
+                  const rotulo = pessoa.usuario
+                    ? `${pessoa.nome.replace(' (teste)', '')} (@${pessoa.usuario})`
+                    : pessoa.nome.replace(' (teste)', '')
+                  return (
+                    <span key={pessoa.id} title={rotulo} aria-label={rotulo}>
+                      <Avatar nome={pessoa.nome} fotoUrl={pessoa.fotoUrl} tamanho={30} />
+                    </span>
+                  )
+                })}
               </div>
               <span>
                 {presentes.length === 0

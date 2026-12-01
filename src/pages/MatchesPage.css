@@ -492,3 +492,14 @@
   text-transform: uppercase;
   color: var(--red);
 }
+
+.aviso-completar-perfil {
+  margin: 0;
+}
+
+.match-aviso .aviso-completar-perfil-link {
+  padding: 0;
+  font-size: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+}

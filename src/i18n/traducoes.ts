@@ -355,6 +355,8 @@ export const TRADUCOES: Record<string, [string, string]> = {
   "Mistérios para desvendar": ["Mysteries to solve", "Misterios por resolver"],
   "Movidos a música": ["Powered by music", "Movidos por la música"],
   "Livre": ["All ages", "Para todos"],
+  "Buscar pessoas": ["Search people", "Buscar personas"],
+  "@usuario ou nome": ["@username or name", "@usuario o nombre"],
   "Complete seu perfil:": ["Complete your profile:", "Completa tu perfil:"],
   "adicione sua data de nascimento para a sua idade aparecer.": ["add your date of birth so your age shows up.", "agrega tu fecha de nacimiento para que aparezca tu edad."],
   "Ir para o perfil": ["Go to profile", "Ir al perfil"],

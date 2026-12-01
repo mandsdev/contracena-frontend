@@ -38,16 +38,18 @@ function BuscaDePessoas({ onVerPerfil }: BuscaDePessoasProps) {
 
   return (
     <div className="busca-pessoas">
-      <input
-        className="signup-input"
-        type="search"
-        value={termo}
-        onChange={(e) => setTermo(e.target.value)}
-        placeholder={t('Buscar pessoas pelo @ ou pelo nome')}
-        aria-label={t('Buscar pessoas pelo @ ou pelo nome')}
-        autoCapitalize="none"
-        spellCheck={false}
-      />
+      <label className="signup-label">
+        {t('Buscar pessoas')}
+        <input
+          className="signup-input"
+          type="search"
+          value={termo}
+          onChange={(e) => setTermo(e.target.value)}
+          placeholder={t('@usuario ou nome')}
+          autoCapitalize="none"
+          spellCheck={false}
+        />
+      </label>
       {buscando && pessoas === null && <p className="busca-pessoas-aviso">{t('Procurando...')}</p>}
       {pessoas !== null && pessoas.length === 0 && (
         <p className="busca-pessoas-aviso">{t('Ninguém encontrado com esse nome.')}</p>

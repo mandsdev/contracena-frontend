@@ -355,6 +355,8 @@ export const TRADUCOES: Record<string, [string, string]> = {
   "Mistérios para desvendar": ["Mysteries to solve", "Misterios por resolver"],
   "Movidos a música": ["Powered by music", "Movidos por la música"],
   "Livre": ["All ages", "Para todos"],
+  "Editar foto": ["Edit photo", "Editar foto"],
+  "Editar banner": ["Edit banner", "Editar banner"],
   "Buscar pessoas pelo @ ou pelo nome": ["Search people by @ or name", "Buscar personas por @ o nombre"],
   "Procurando...": ["Searching...", "Buscando..."],
   "Ninguém encontrado com esse nome.": ["Nobody found with that name.", "No encontramos a nadie con ese nombre."],

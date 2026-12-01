@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { atualizarPerfil, enviarImagem, removerImagem, urlDaImagem, dataMaximaPara18Anos } from '../api.ts'
 import CampoDeUsuario from './CampoDeUsuario.tsx'
 import type { TipoDeImagem, Usuario } from '../api.ts'
@@ -38,6 +38,70 @@ function ProfileEditor({ usuario, favoritos, onAtualizar, onFechar }: ProfileEdi
 
   const entradaDaFoto = useRef<HTMLInputElement>(null)
   const entradaDoBanner = useRef<HTMLInputElement>(null)
+  const [menuAberto, setMenuAberto] = useState<TipoDeImagem | null>(null)
+
+  useEffect(() => {
+    if (!menuAberto) return
+    function fechar(evento: MouseEvent) {
+      if (!(evento.target as Element).closest('.editor-lapis-area')) setMenuAberto(null)
+    }
+    document.addEventListener('click', fechar)
+    return () => document.removeEventListener('click', fechar)
+  }, [menuAberto])
+
+  function escolherArquivo(tipo: TipoDeImagem) {
+    setMenuAberto(null)
+    ;(tipo === 'foto' ? entradaDaFoto : entradaDoBanner).current?.click()
+  }
+
+  function botaoDeEditar(tipo: TipoDeImagem, temImagem: boolean) {
+    const rotulo = tipo === 'foto' ? t('Editar foto') : t('Editar banner')
+    return (
+      <div className={`editor-lapis-area ${tipo}`}>
+        <button
+          type="button"
+          className="editor-lapis"
+          aria-label={rotulo}
+          title={rotulo}
+          aria-expanded={menuAberto === tipo}
+          disabled={enviandoImagem !== null}
+          onClick={() => (temImagem ? setMenuAberto(menuAberto === tipo ? null : tipo) : escolherArquivo(tipo))}
+        >
+          {enviandoImagem === tipo ? (
+            <span className="editor-lapis-carregando" aria-hidden="true" />
+          ) : (
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path
+                d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          )}
+        </button>
+        {menuAberto === tipo && (
+          <div className="editor-lapis-menu" role="menu">
+            <button type="button" role="menuitem" onClick={() => escolherArquivo(tipo)}>
+              {tipo === 'foto' ? t('Trocar foto') : t('Trocar banner')}
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setMenuAberto(null)
+                aoRemoverImagem(tipo)
+              }}
+            >
+              {t('Remover')}
+            </button>
+          </div>
+        )}
+      </div>
+    )
+  }
 
   const [buscaDosDestaques, setBuscaDosDestaques] = useState('')
 
@@ -121,49 +185,13 @@ function ProfileEditor({ usuario, favoritos, onAtualizar, onFechar }: ProfileEdi
       <div className="editor-imagens">
         <div className={banner ? 'editor-banner' : 'editor-banner vazio'}>
           {banner && <img src={banner} alt={t('Seu banner')} />}
-          <div className="editor-banner-botoes">
-            <button
-              type="button"
-              className="perfil-botao"
-              onClick={() => entradaDoBanner.current?.click()}
-              disabled={enviandoImagem !== null}
-            >
-              {enviandoImagem === 'banner' ? t('Enviando...') : banner ? t('Trocar banner') : t('Escolher banner')}
-            </button>
-            {banner && (
-              <button
-                type="button"
-                className="perfil-botao"
-                onClick={() => aoRemoverImagem('banner')}
-                disabled={enviandoImagem !== null}
-              >
-                {t('Remover')}
-              </button>
-            )}
-          </div>
+          {botaoDeEditar('banner', Boolean(banner))}
         </div>
 
         <div className="editor-foto">
-          <Avatar nome={nome || usuario.nome} fotoUrl={usuario.fotoUrl} tamanho={112} />
-          <div className="editor-foto-botoes">
-            <button
-              type="button"
-              className="perfil-botao"
-              onClick={() => entradaDaFoto.current?.click()}
-              disabled={enviandoImagem !== null}
-            >
-              {enviandoImagem === 'foto' ? t('Enviando...') : usuario.fotoUrl ? t('Trocar foto') : t('Escolher foto')}
-            </button>
-            {usuario.fotoUrl && (
-              <button
-                type="button"
-                className="perfil-botao"
-                onClick={() => aoRemoverImagem('foto')}
-                disabled={enviandoImagem !== null}
-              >
-                {t('Remover')}
-              </button>
-            )}
+          <div className="editor-foto-moldura">
+            <Avatar nome={nome || usuario.nome} fotoUrl={usuario.fotoUrl} tamanho={112} />
+            {botaoDeEditar('foto', Boolean(usuario.fotoUrl))}
           </div>
         </div>
 

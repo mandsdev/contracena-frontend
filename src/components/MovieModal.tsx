@@ -82,7 +82,12 @@ function MovieModal({ movie, isFavorite, onToggleFavorite, onClose, onAssistirJu
     : ''
   const duracao = formatarDuracao(detalhes?.runtime) || temporadas
   const nota = filme.rating ? `★ ${filme.rating.toFixed(1)}` : ''
-  const linhaInfo = [ano, duracao, nota].filter(Boolean).join('  ·  ')
+  const classificacao = filme.ageRating
+    ? filme.ageRating === 'L'
+      ? t('Livre')
+      : t('{n} anos', { n: filme.ageRating })
+    : ''
+  const linhaInfo = [ano, duracao, nota, classificacao].filter(Boolean).join('  ·  ')
 
   return (
     <div className="modal-overlay" onClick={onClose}>

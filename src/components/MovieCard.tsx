@@ -11,6 +11,7 @@ export type Movie = {
   genres: string[]
   rating?: number
   year?: string
+  ageRating?: string | null
 }
 
 type MovieCardProps = {

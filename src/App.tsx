@@ -87,6 +87,11 @@ const ORDEM_DOS_GENEROS = [
   'Faroeste',
 ]
 
+const IDADE_MAXIMA_DA_FILEIRA: Record<string, number> = {
+  Animação: 10,
+  Família: 12,
+}
+
 function montarPaginaInicial(generos: string[]): FileiraParaBuscar[] {
   const posicao = (g: string) => {
     const i = ORDEM_DOS_GENEROS.indexOf(g)
@@ -97,7 +102,7 @@ function montarPaginaInicial(generos: string[]): FileiraParaBuscar[] {
     .sort((a, b) => posicao(a) - posicao(b))
     .map((g) => ({
       title: nomeCategoria(g),
-      parametros: `genero=${encodeURIComponent(g)}&limite=50`,
+      parametros: `genero=${encodeURIComponent(g)}&limite=50${IDADE_MAXIMA_DA_FILEIRA[g] ? `&idade=${IDADE_MAXIMA_DA_FILEIRA[g]}` : ''}`,
     }))
 
   const [primeiro, segundo, terceiro, quarto, ...resto] = fileirasDeGenero

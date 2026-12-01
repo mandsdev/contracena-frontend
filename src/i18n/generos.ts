@@ -16,15 +16,21 @@ const GENEROS: Record<string, [string, string]> = {
   Guerra: ['War', 'Bélica'],
   História: ['History', 'Historia'],
   Mistério: ['Mystery', 'Misterio'],
-  Música: ['Music', 'Música'],
+  Música: ['Music & Musicals', 'Música y musicales'],
   Romance: ['Romance', 'Romance'],
   Terror: ['Horror', 'Terror'],
   Thriller: ['Thriller', 'Suspense'],
   Todos: ['All', 'Todos'],
 }
 
+const NOMES_EM_PORTUGUES: Record<string, string> = {
+  'Cinema TV': 'Filmes para TV',
+  Música: 'Música e musicais',
+  Thriller: 'Suspense',
+}
+
 export function nomeDoGenero(genero: string, idioma: Idioma) {
-  if (idioma === 'pt') return genero
+  if (idioma === 'pt') return NOMES_EM_PORTUGUES[genero] ?? genero
   const traducao = GENEROS[genero]
   if (!traducao) return genero
   return idioma === 'en' ? traducao[0] : traducao[1]

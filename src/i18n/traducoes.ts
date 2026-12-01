@@ -354,6 +354,8 @@ export const TRADUCOES: Record<string, [string, string]> = {
   "Grandes momentos da história": ["Great moments in history", "Grandes momentos de la historia"],
   "Mistérios para desvendar": ["Mysteries to solve", "Misterios por resolver"],
   "Movidos a música": ["Powered by music", "Movidos por la música"],
+  "Livre": ["All ages", "Para todos"],
+  "{n} anos": ["{n}+", "+{n}"],
   "Para se apaixonar": ["To fall in love", "Para enamorarse"],
   "Para ver de luz acesa": ["Watch with the lights on", "Para ver con la luz prendida"],
   "Suspense de roer as unhas": ["Nail-biting suspense", "Suspenso para morderse las uñas"],

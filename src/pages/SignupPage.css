@@ -228,3 +228,78 @@
   color: var(--red);
   opacity: 1;
 }
+
+.forca-senha-dica {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  opacity: 0.7;
+}
+
+.forca-senha {
+  margin-top: 8px;
+}
+
+.forca-senha-barra {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.forca-senha-barra span {
+  height: 4px;
+  border-radius: 2px;
+  background-color: rgba(127, 127, 127, 0.3);
+}
+
+.forca-senha.fraca .forca-senha-barra .cheia {
+  background-color: var(--red);
+}
+
+.forca-senha.media .forca-senha-barra .cheia {
+  background-color: #d29922;
+}
+
+.forca-senha.forte .forca-senha-barra .cheia {
+  background-color: #3fb950;
+}
+
+.forca-senha-rotulo {
+  margin: 6px 0 0;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.forca-senha.fraca .forca-senha-rotulo {
+  color: var(--red);
+}
+
+.forca-senha.media .forca-senha-rotulo {
+  color: #d29922;
+}
+
+.forca-senha.forte .forca-senha-rotulo {
+  color: #3fb950;
+}
+
+.forca-senha-dicas {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  font-size: 12px;
+  line-height: 1.45;
+  opacity: 0.8;
+}
+
+.senhas-aviso {
+  margin: 6px 0 0;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.senhas-aviso.iguais {
+  color: #3fb950;
+}
+
+.senhas-aviso.diferentes {
+  color: var(--red);
+}

@@ -48,7 +48,7 @@ function CampoDeUsuario({ valor, onChange, valorOriginal }: CampoDeUsuarioProps)
           className="signup-input"
           value={valor}
           onChange={(e) => onChange(limparNomeDeUsuario(e.target.value))}
-          placeholder={t('seu_usuario')}
+          placeholder={t('ex.: amanda.filmes')}
           autoComplete="username"
           autoCapitalize="none"
           spellCheck={false}

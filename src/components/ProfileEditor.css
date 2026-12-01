@@ -369,3 +369,27 @@
   background-color: var(--red);
   color: #fff;
 }
+
+.editor-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(127, 127, 127, 0.3);
+}
+
+.editor-botoes .perfil-botao {
+  min-width: 140px;
+}
+
+@media (max-width: 480px) {
+  .editor-botoes {
+    flex-direction: column-reverse;
+  }
+
+  .editor-botoes .perfil-botao {
+    width: 100%;
+  }
+}

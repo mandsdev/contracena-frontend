@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { redefinirSenha } from '../api.ts'
 import type { Usuario } from '../api.ts'
 import { useIdioma } from '../i18n/useIdioma.ts'
+import ForcaDaSenha, { AvisoDeConfirmacao, avaliarSenha } from '../components/ForcaDaSenha.tsx'
 import './SignupPage.css'
 
 type RedefinirSenhaPageProps = {
@@ -22,6 +23,10 @@ function RedefinirSenhaPage({ token, onPronto, onPedirOutroLink }: RedefinirSenh
     event.preventDefault()
     if (senha.length < 8) {
       setErro(t('A senha precisa ter pelo menos 8 caracteres.'))
+      return
+    }
+    if (avaliarSenha(senha).nivel === 'fraca') {
+      setErro(t('Essa senha está fraca. Siga as dicas embaixo do campo para deixá-la mais segura.'))
       return
     }
     if (senha !== confirmacao) {
@@ -52,8 +57,10 @@ function RedefinirSenhaPage({ token, onPronto, onPedirOutroLink }: RedefinirSenh
             type="password"
             value={senha}
             onChange={(e) => setSenha(e.target.value)}
+            placeholder={t('Crie uma senha forte')}
             autoComplete="new-password"
           />
+          <ForcaDaSenha senha={senha} />
         </label>
 
         <label className="signup-label">
@@ -63,8 +70,10 @@ function RedefinirSenhaPage({ token, onPronto, onPedirOutroLink }: RedefinirSenh
             type="password"
             value={confirmacao}
             onChange={(e) => setConfirmacao(e.target.value)}
+            placeholder={t('Digite a senha de novo')}
             autoComplete="new-password"
           />
+          <AvisoDeConfirmacao senha={senha} confirmacao={confirmacao} />
         </label>
 
         {erro && <p className="signup-error">{erro}</p>}

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { cadastrar, dataMaximaPara18Anos } from '../api.ts'
 import CampoDeUsuario from '../components/CampoDeUsuario.tsx'
+import ForcaDaSenha, { AvisoDeConfirmacao, avaliarSenha } from '../components/ForcaDaSenha.tsx'
 import type { Usuario } from '../api.ts'
 import { nomeDoGenero } from '../i18n/generos.ts'
 import { useIdioma } from '../i18n/useIdioma.ts'
@@ -62,6 +63,10 @@ function SignupPage({ genres: opcoes, onCadastro, onIrParaLogin }: SignupPagePro
       setError(t('A senha precisa ter pelo menos 8 caracteres.'))
       return
     }
+    if (avaliarSenha(password).nivel === 'fraca') {
+      setError(t('Essa senha está fraca. Siga as dicas embaixo do campo para deixá-la mais segura.'))
+      return
+    }
     if (password !== confirmPassword) {
       setError(t('As senhas não são iguais.'))
       return
@@ -102,7 +107,7 @@ function SignupPage({ genres: opcoes, onCadastro, onIrParaLogin }: SignupPagePro
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder={t('Como você quer ser chamada?')}
+            placeholder={t('Seu nome ou apelido')}
             autoComplete="name"
           />
         </label>
@@ -128,7 +133,7 @@ function SignupPage({ genres: opcoes, onCadastro, onIrParaLogin }: SignupPagePro
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder={t('voce@email.com')}
+            placeholder={t('nome@exemplo.com')}
             autoComplete="email"
           />
         </label>
@@ -140,9 +145,10 @@ function SignupPage({ genres: opcoes, onCadastro, onIrParaLogin }: SignupPagePro
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder={t('Mínimo de 8 caracteres')}
+            placeholder={t('Crie uma senha forte')}
             autoComplete="new-password"
           />
+          <ForcaDaSenha senha={password} />
         </label>
 
         <label className="signup-label">
@@ -152,8 +158,10 @@ function SignupPage({ genres: opcoes, onCadastro, onIrParaLogin }: SignupPagePro
             type="password"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
+            placeholder={t('Digite a senha de novo')}
             autoComplete="new-password"
           />
+          <AvisoDeConfirmacao senha={password} confirmacao={confirmPassword} />
         </label>
 
         <p className="signup-label">{t('Gêneros favoritos')}</p>

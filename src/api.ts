@@ -129,6 +129,7 @@ export type Usuario = PerfilPublico & {
   admin: boolean
   mostrarSessoes: boolean
   nascimento: string | null
+  emailConfirmado: boolean
 }
 
 type RespostaDeLogin = {
@@ -273,6 +274,14 @@ export function dataMaximaPara18Anos() {
 
 export function atualizarPerfil(dados: DadosDoPerfil) {
   return pedir<Usuario>('/eu/perfil', { method: 'PUT', body: JSON.stringify(dados) })
+}
+
+export function confirmarEmail(codigo: string) {
+  return pedir<Usuario>('/eu/email/confirmar', { method: 'POST', body: JSON.stringify({ codigo }) })
+}
+
+export function reenviarCodigoDeConfirmacao() {
+  return pedir<{ ok: boolean }>('/eu/email/reenviar', { method: 'POST' })
 }
 
 export function atualizarPrivacidade(mostrarSessoes: boolean) {

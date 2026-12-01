@@ -52,7 +52,7 @@ function LoginPage({ aviso, onLogin, onIrParaCadastro, onEsqueciSenha }: LoginPa
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder={t('voce@email.com')}
+            placeholder={t('nome@exemplo.com')}
             autoComplete="email"
           />
         </label>

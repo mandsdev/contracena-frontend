@@ -20,6 +20,7 @@ import Notificacoes from './components/Notificacoes.tsx'
 import Rodape from './components/Rodape.tsx'
 import LegalPage from './pages/LegalPage.tsx'
 import ModeracaoPage from './pages/ModeracaoPage.tsx'
+import ConfirmarEmail from './components/ConfirmarEmail.tsx'
 import { ehDocumento } from './legal/config.ts'
 import type { Documento } from './legal/config.ts'
 import type { Movie } from './components/MovieCard.tsx'
@@ -404,7 +405,8 @@ function App() {
   return (
     <>
       <Navbar page={page} onNavigate={irPara} usuario={usuario} onSair={aoSair} naoLidas={naoLidas} />
-      {usuario && !usuario.nascimento && !avisoDeNascimentoFechado && page !== 'perfil' && (
+      {usuario && !usuario.emailConfirmado && <ConfirmarEmail usuario={usuario} onConfirmado={setUsuario} />}
+      {usuario && usuario.emailConfirmado && !usuario.nascimento && !avisoDeNascimentoFechado && page !== 'perfil' && (
         <div className="match-aviso aviso-completar-perfil" role="status">
           <p>
             <strong>{t('Complete seu perfil:')}</strong>

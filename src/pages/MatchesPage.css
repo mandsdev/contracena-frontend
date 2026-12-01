@@ -503,3 +503,66 @@
   font-weight: 700;
   text-decoration: underline;
 }
+
+.confirmar-email {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--ink);
+  background-color: var(--paper);
+}
+
+.confirmar-email-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 280px;
+  font-family: var(--font-text);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.confirmar-email-texto strong {
+  color: var(--red);
+  font-size: 15px;
+}
+
+.confirmar-email-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.confirmar-email-campo {
+  width: 120px;
+  font-family: var(--font-mono);
+  font-size: 18px;
+  letter-spacing: 4px;
+  text-align: center;
+}
+
+.confirmar-email-reenviar {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.confirmar-email-ok {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 13px;
+  color: #3fb950;
+}
+
+.confirmar-email .signup-error {
+  flex-basis: 100%;
+  margin: 0;
+}

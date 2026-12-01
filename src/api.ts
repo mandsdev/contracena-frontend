@@ -290,6 +290,7 @@ export type Match = {
   usuario: {
     id: number
     nome: string
+    usuario: string | null
     teste: boolean
     generos: string[]
     fotoUrl: string | null
@@ -326,6 +327,7 @@ export type Conversa = {
   usuario: {
     id: number
     nome: string
+    usuario: string | null
     teste: boolean
     fotoUrl: string | null
   }
@@ -384,7 +386,14 @@ export function denunciar(usuarioId: number, motivo: string, detalhes: string) {
 export type Pessoa = {
   id: number
   nome: string
+  usuario: string | null
   fotoUrl: string | null
+}
+
+export type PessoaEncontrada = Pessoa & { match: boolean }
+
+export function buscarPessoas(busca: string) {
+  return pedir<PessoaEncontrada[]>('/pessoas?busca=' + encodeURIComponent(busca))
 }
 
 export type Sala = {

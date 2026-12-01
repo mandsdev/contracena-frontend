@@ -209,7 +209,10 @@ function ChatPage({ usuario, conversaInicial, onIrParaContracena, onVerPerfil }:
                 >
                   <Avatar nome={conversa.usuario.nome} fotoUrl={conversa.usuario.fotoUrl} tamanho={44} />
                   <span className="chat-contato-texto">
-                    <span className="chat-contato-nome">{conversa.usuario.nome.replace(' (teste)', '')}</span>
+                    <span className="chat-contato-nome">
+                      {conversa.usuario.nome.replace(' (teste)', '')}
+                      {conversa.usuario.usuario && <small className="nome-de-usuario">@{conversa.usuario.usuario}</small>}
+                    </span>
                     <span className="chat-contato-previa">
                       {conversa.ultimaMensagem
                         ? (conversa.ultimaMensagem.minha ? t('Você: ') : '') + conversa.ultimaMensagem.texto
@@ -229,7 +232,12 @@ function ChatPage({ usuario, conversaInicial, onIrParaContracena, onVerPerfil }:
                 </button>
                 <button className="chat-pessoa" onClick={() => onVerPerfil(conversaAberta.usuario.id)}>
                   <Avatar nome={conversaAberta.usuario.nome} fotoUrl={conversaAberta.usuario.fotoUrl} tamanho={36} />
-                  <h2>{conversaAberta.usuario.nome.replace(' (teste)', '')}</h2>
+                  <span className="chat-pessoa-texto">
+                    <h2>{conversaAberta.usuario.nome.replace(' (teste)', '')}</h2>
+                    {conversaAberta.usuario.usuario && (
+                      <small className="nome-de-usuario">@{conversaAberta.usuario.usuario}</small>
+                    )}
+                  </span>
                 </button>
                 {conversaAberta.usuario.teste && <span className="match-teste">{t('perfil de teste')}</span>}
                 <div className="chat-opcoes">

@@ -418,3 +418,77 @@
     text-align: center;
   }
 }
+
+.nome-de-usuario {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 400;
+  opacity: 0.65;
+}
+
+.chat-pessoa-texto {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.busca-pessoas {
+  margin: 0 0 24px;
+}
+
+.busca-pessoas-aviso {
+  margin: 8px 0 0;
+  font-size: 13px;
+  opacity: 0.7;
+}
+
+.busca-pessoas-lista {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.busca-pessoas-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.busca-pessoas-item:hover {
+  background: rgba(127, 127, 127, 0.12);
+}
+
+.busca-pessoas-texto {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.busca-pessoas-nome {
+  font-weight: 600;
+}
+
+.busca-pessoas-usuario {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  opacity: 0.65;
+}
+
+.busca-pessoas-match {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  color: var(--red);
+}

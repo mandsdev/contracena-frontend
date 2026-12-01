@@ -3,6 +3,7 @@ import { buscarMatches, darMatch, desfazerMatch } from '../api.ts'
 import type { Match, Usuario } from '../api.ts'
 import type { Movie } from '../components/MovieCard.tsx'
 import Avatar from '../components/Avatar.tsx'
+import BuscaDePessoas from '../components/BuscaDePessoas.tsx'
 import { nomeDoGenero } from '../i18n/generos.ts'
 import { useIdioma } from '../i18n/useIdioma.ts'
 import './MatchesPage.css'
@@ -88,6 +89,8 @@ function MatchesPage({
         </p>
       </header>
 
+      <BuscaDePessoas onVerPerfil={onVerPerfil} />
+
       {novoMatch && (
         <div className="match-aviso" role="status">
           <p>
@@ -108,7 +111,10 @@ function MatchesPage({
               <li key={m.usuario.id}>
                 <button className="matches-feitos-pessoa" onClick={() => onVerPerfil(m.usuario.id)}>
                   <Avatar nome={m.usuario.nome} fotoUrl={m.usuario.fotoUrl} tamanho={36} />
-                  <span className="matches-feitos-nome">{m.usuario.nome.replace(' (teste)', '')}</span>
+                  <span className="matches-feitos-nome">
+                    {m.usuario.nome.replace(' (teste)', '')}
+                    {m.usuario.usuario && <small className="nome-de-usuario">@{m.usuario.usuario}</small>}
+                  </span>
                 </button>
                 <span className="matches-feitos-sintonia">{m.sintonia}%</span>
                 <button className="matches-feitos-conversar" onClick={() => onConversar(m.usuario.id)}>
@@ -156,6 +162,7 @@ function MatchesPage({
                   <Avatar nome={match.usuario.nome} fotoUrl={match.usuario.fotoUrl} tamanho={56} />
                   <span className="match-pessoa-texto">
                     <span className="match-nome">{nome}</span>
+                    {match.usuario.usuario && <span className="nome-de-usuario">@{match.usuario.usuario}</span>}
                     {match.usuario.generos.length > 0 && (
                       <span className="match-generos">
                         {t('Curte {generos}', {

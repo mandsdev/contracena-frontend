@@ -274,3 +274,10 @@
   opacity: 0.5;
   cursor: default;
 }
+
+.perfil-usuario {
+  margin: 2px 0 6px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  opacity: 0.7;
+}

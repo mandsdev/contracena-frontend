@@ -1,5 +1,6 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
-import { atualizarPerfil, enviarImagem, removerImagem, urlDaImagem } from '../api.ts'
+import { atualizarPerfil, enviarImagem, removerImagem, urlDaImagem, dataMaximaPara18Anos } from '../api.ts'
+import CampoDeUsuario from './CampoDeUsuario.tsx'
 import type { TipoDeImagem, Usuario } from '../api.ts'
 import { prepararImagem } from '../utils/imagem.ts'
 import type { Movie } from './MovieCard.tsx'
@@ -25,6 +26,8 @@ const MEDIDAS: Record<TipoDeImagem, [number, number]> = {
 function ProfileEditor({ usuario, favoritos, onAtualizar, onFechar }: ProfileEditorProps) {
   const { t } = useIdioma()
   const [nome, setNome] = useState(usuario.nome)
+  const [nomeDeUsuario, setNomeDeUsuario] = useState(usuario.usuario ?? '')
+  const [nascimento, setNascimento] = useState(usuario.nascimento ?? '')
   const [pronomes, setPronomes] = useState(usuario.pronomes)
   const [cidade, setCidade] = useState(usuario.cidade)
   const [bio, setBio] = useState(usuario.bio)
@@ -94,11 +97,15 @@ function ProfileEditor({ usuario, favoritos, onAtualizar, onFechar }: ProfileEdi
       setErro(t('Seu nome não pode ficar vazio.'))
       return
     }
+    if (nomeDeUsuario.length < 3) {
+      setErro(t('Escolha um nome de usuário com pelo menos 3 caracteres.'))
+      return
+    }
 
     setErro('')
     setSalvando(true)
     try {
-      onAtualizar(await atualizarPerfil({ nome, pronomes, cidade, bio, destaques }))
+      onAtualizar(await atualizarPerfil({ nome, pronomes, cidade, bio, destaques, usuario: nomeDeUsuario, nascimento }))
       onFechar()
     } catch (falha) {
       setErro(falha instanceof Error ? falha.message : t('Não consegui salvar.'))
@@ -182,6 +189,22 @@ function ProfileEditor({ usuario, favoritos, onAtualizar, onFechar }: ProfileEdi
           {t('Nome')}
           <input className="signup-input" value={nome} onChange={(e) => setNome(e.target.value)} maxLength={40} />
         </label>
+
+        <div className="editor-dupla">
+          <CampoDeUsuario valor={nomeDeUsuario} onChange={setNomeDeUsuario} valorOriginal={usuario.usuario} />
+          <label className="signup-label">
+            {t('Data de nascimento')}
+            <input
+              className="signup-input"
+              type="date"
+              value={nascimento}
+              onChange={(e) => setNascimento(e.target.value)}
+              max={dataMaximaPara18Anos()}
+              min="1900-01-01"
+            />
+            <small className="campo-usuario-aviso">{t('Só a sua idade aparece no perfil, nunca a data.')}</small>
+          </label>
+        </div>
 
         <div className="editor-dupla">
           <label className="signup-label">

@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { baixarMeusDados, buscarBloqueados, desbloquear, excluirConta } from '../api.ts'
+import { atualizarPrivacidade, baixarMeusDados, buscarBloqueados, desbloquear, excluirConta } from '../api.ts'
 import type { Bloqueado, Usuario } from '../api.ts'
 import type { Movie } from '../components/MovieCard.tsx'
 import ProfileView from '../components/ProfileView.tsx'
@@ -28,6 +28,20 @@ function PerfilPage({ usuario, favoritos, onAtualizar, onOpen, onContaExcluida }
   const [certeza, setCerteza] = useState(false)
   const [erro, setErro] = useState('')
   const [enviando, setEnviando] = useState(false)
+  const [salvandoPrivacidade, setSalvandoPrivacidade] = useState(false)
+  const [erroPrivacidade, setErroPrivacidade] = useState('')
+
+  async function mudarSessoesAbertas(mostrarSessoes: boolean) {
+    setSalvandoPrivacidade(true)
+    setErroPrivacidade('')
+    try {
+      onAtualizar(await atualizarPrivacidade(mostrarSessoes))
+    } catch {
+      setErroPrivacidade(t('Não consegui salvar. Tenta de novo daqui a pouco.'))
+    } finally {
+      setSalvandoPrivacidade(false)
+    }
+  }
 
   useEffect(() => {
     buscarBloqueados()
@@ -103,6 +117,26 @@ function PerfilPage({ usuario, favoritos, onAtualizar, onOpen, onContaExcluida }
           <dd>{usuario.email}</dd>
         </dl>
         <p className="conta-texto">{t('Seu e-mail não aparece para outras pessoas.')}</p>
+      </div>
+
+      <div className="conta-bloco">
+        <h2 className="conta-subtitulo">{t('Privacidade das sessões')}</h2>
+        <label className="conta-check">
+          <input
+            type="checkbox"
+            checked={usuario.mostrarSessoes}
+            disabled={salvandoPrivacidade}
+            onChange={(e) => mudarSessoesAbertas(e.target.checked)}
+          />
+          {t('Sessões abertas: meus matches veem e entram nas minhas sessões sem precisar do link')}
+        </label>
+        <p className="conta-texto">
+          {usuario.mostrarSessoes
+            ? t('Seus matches recebem um aviso quando você abre uma sessão e podem entrar direto.')
+            : t('Suas sessões são privadas: ninguém é avisado e só entra quem receber o link de você.')}{' '}
+          {t('Esse é o padrão: dá para mudar em cada sessão na hora de abrir.')}
+        </p>
+        {erroPrivacidade && <p className="signup-error">{erroPrivacidade}</p>}
       </div>
 
       <div className="conta-bloco">

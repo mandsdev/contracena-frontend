@@ -17,7 +17,8 @@ function ProfileView({ perfil, onOpen, children }: ProfileViewProps) {
   const { t, idioma } = useIdioma()
   const banner = urlDaImagem(perfil.bannerUrl)
   const nome = perfil.nome.replace(' (teste)', '')
-  const detalhes = [perfil.pronomes, perfil.cidade].filter(Boolean)
+  const idade = perfil.idade !== null ? t('{idade} anos', { idade: perfil.idade }) : ''
+  const detalhes = [idade, perfil.pronomes, perfil.cidade].filter(Boolean)
 
   return (
     <article className="perfil">
@@ -37,6 +38,7 @@ function ProfileView({ perfil, onOpen, children }: ProfileViewProps) {
           {nome}
           {perfil.teste && <span className="match-teste">{t('perfil de teste')}</span>}
         </h2>
+        {perfil.usuario && <p className="perfil-usuario">@{perfil.usuario}</p>}
         {detalhes.length > 0 && <p className="perfil-detalhes">{detalhes.join(' · ')}</p>}
 
         {perfil.bio ? (

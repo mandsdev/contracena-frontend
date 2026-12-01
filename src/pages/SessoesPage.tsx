@@ -23,6 +23,7 @@ function SessoesPage({ usuario, onAbrirSala, onIrParaCatalogo }: SessoesPageProp
   const [titulo, setTitulo] = useState('')
   const [erro, setErro] = useState('')
   const [criando, setCriando] = useState(false)
+  const [publica, setPublica] = useState(usuario.mostrarSessoes)
 
   const ehDrive = /drive\.google\.com|docs\.google\.com/i.test(link)
 
@@ -58,7 +59,7 @@ function SessoesPage({ usuario, onAbrirSala, onIrParaCatalogo }: SessoesPageProp
     setErro('')
     setCriando(true)
     try {
-      const sala = await criarSala(link, ehDrive ? titulo : '')
+      const sala = await criarSala(link, ehDrive ? titulo : '', publica)
       onAbrirSala(sala.id)
     } catch (falha) {
       setErro(falha instanceof Error ? falha.message : t('Não consegui abrir a sessão. Tenta de novo?'))
@@ -111,6 +112,18 @@ function SessoesPage({ usuario, onAbrirSala, onIrParaCatalogo }: SessoesPageProp
             </p>
           </>
         )}
+
+        <label className="signup-aceite">
+          <input type="checkbox" checked={publica} onChange={(e) => setPublica(e.target.checked)} />
+          <span>
+            {t('Sessão aberta para os meus matches')}
+            <small className="signup-dica">
+              {publica
+                ? t('Seus matches recebem um aviso e podem entrar direto.')
+                : t('Sessão privada: ninguém é avisado e só entra quem receber o link de você.')}
+            </small>
+          </span>
+        </label>
 
         {erro && <p className="signup-error">{erro}</p>}
 

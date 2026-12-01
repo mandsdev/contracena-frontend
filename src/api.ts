@@ -110,6 +110,8 @@ export function buscarDetalhes(id: number) {
 export type PerfilPublico = {
   id: number
   nome: string
+  usuario: string | null
+  idade: number | null
   teste: boolean
   generos: string[]
   fotoUrl: string | null
@@ -125,6 +127,8 @@ export type PerfilPublico = {
 export type Usuario = PerfilPublico & {
   email: string
   admin: boolean
+  mostrarSessoes: boolean
+  nascimento: string | null
 }
 
 type RespostaDeLogin = {
@@ -138,6 +142,9 @@ export async function cadastrar(dados: {
   senha: string
   generos: string[]
   aceitouTermos: boolean
+  mostrarSessoes: boolean
+  usuario: string
+  nascimento: string
 }) {
   const resposta = await pedir<RespostaDeLogin>('/cadastro', {
     method: 'POST',
@@ -220,10 +227,37 @@ export type DadosDoPerfil = {
   cidade: string
   pronomes: string
   destaques: number[]
+  usuario: string
+  nascimento: string
+}
+
+export function verificarNomeDeUsuario(usuario: string) {
+  return pedir<{ disponivel: boolean; motivo: string | null }>(
+    '/usuarios/disponivel?usuario=' + encodeURIComponent(usuario),
+  )
+}
+
+export function limparNomeDeUsuario(texto: string) {
+  return texto
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9_.]/g, '')
+    .slice(0, 20)
+}
+
+export function dataMaximaPara18Anos() {
+  const hoje = new Date()
+  hoje.setFullYear(hoje.getFullYear() - 18)
+  return hoje.toISOString().slice(0, 10)
 }
 
 export function atualizarPerfil(dados: DadosDoPerfil) {
   return pedir<Usuario>('/eu/perfil', { method: 'PUT', body: JSON.stringify(dados) })
+}
+
+export function atualizarPrivacidade(mostrarSessoes: boolean) {
+  return pedir<Usuario>('/eu/privacidade', { method: 'PUT', body: JSON.stringify({ mostrarSessoes }) })
 }
 
 export type TipoDeImagem = 'foto' | 'banner'
@@ -361,6 +395,7 @@ export type Sala = {
   tituloId: number | null
   dono: Pessoa
   ativa: boolean
+  publica: boolean
   criadoEm: string
   presentes: Pessoa[]
 }
@@ -384,8 +419,8 @@ export type SalaCompleta = Sala & {
   mensagens: MensagemDaSala[]
 }
 
-export function criarSala(link: string, titulo: string) {
-  return pedir<Sala>('/salas', { method: 'POST', body: JSON.stringify({ link, titulo }) })
+export function criarSala(link: string, titulo: string, publica: boolean) {
+  return pedir<Sala>('/salas', { method: 'POST', body: JSON.stringify({ link, titulo, publica }) })
 }
 
 export function criarSalaDoTrailer(tituloId: number) {

@@ -243,3 +243,22 @@
     font-size: 16px;
   }
 }
+
+.moderacao-backup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin: 0 0 32px;
+  padding: 16px 20px;
+  border: 1px solid var(--ink);
+}
+
+.moderacao-backup > div {
+  flex: 1 1 280px;
+}
+
+.moderacao-backup .conta-texto {
+  margin: 4px 0 0;
+}

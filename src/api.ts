@@ -212,6 +212,25 @@ export async function baixarMeusDados() {
   URL.revokeObjectURL(endereco)
 }
 
+export async function baixarBackup() {
+  const token = lerToken()
+  const resposta = await fetch(API_URL + '/moderacao/backup', {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  })
+  if (!resposta.ok) throw new ErroDaApi(traduzirTexto('Não consegui gerar o backup agora. Tenta de novo?'), resposta.status)
+  const arquivo = await resposta.blob()
+  const nome =
+    resposta.headers.get('Content-Disposition')?.match(/filename="?([^"]+)"?/)?.[1] ?? 'backup-contracena.zip'
+  const endereco = URL.createObjectURL(arquivo)
+  const link = document.createElement('a')
+  link.href = endereco
+  link.download = nome
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  URL.revokeObjectURL(endereco)
+}
+
 export async function sair() {
   try {
     await pedir('/sair', { method: 'POST' })

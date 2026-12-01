@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { buscarDenuncias, buscarSuspensos, decidirDenuncia, reativarConta } from '../api.ts'
+import { baixarBackup, buscarDenuncias, buscarSuspensos, decidirDenuncia, reativarConta } from '../api.ts'
 import type { DenunciaNaModeracao, PessoaNaModeracao } from '../api.ts'
 import Avatar from '../components/Avatar.tsx'
 import { LOCALE, idiomaAtual } from '../i18n/idioma.ts'
@@ -27,6 +27,20 @@ function ModeracaoPage() {
   const [suspensos, setSuspensos] = useState<PessoaNaModeracao[]>([])
   const [abertas, setAbertas] = useState(0)
   const [status, setStatus] = useState<'carregando' | 'pronto' | 'erro'>('carregando')
+  const [gerandoBackup, setGerandoBackup] = useState(false)
+  const [erroDoBackup, setErroDoBackup] = useState('')
+
+  async function aoBaixarBackup() {
+    setGerandoBackup(true)
+    setErroDoBackup('')
+    try {
+      await baixarBackup()
+    } catch (falha) {
+      setErroDoBackup(falha instanceof Error ? falha.message : t('Não consegui gerar o backup agora. Tenta de novo?'))
+    } finally {
+      setGerandoBackup(false)
+    }
+  }
 
   const carregar = useCallback(async (qual: Aba) => {
     try {
@@ -64,6 +78,22 @@ function ModeracaoPage() {
         </h1>
         <p className="matches-subtitle">{t('Só você vê esta página. Aqui chegam as denúncias feitas no Contracena.')}</p>
       </header>
+
+      <div className="moderacao-backup">
+        <div>
+          <h2 className="conta-subtitulo">{t('Backup')}</h2>
+          <p className="conta-texto">
+            {t('Baixa uma cópia do banco e das fotos. Guarde fora do Railway, no seu computador ou no Google Drive. O ideal é baixar uma vez por semana.')}
+          </p>
+          <p className="conta-texto">
+            {t('O arquivo tem dados pessoais dos usuários: não compartilhe e não suba para o GitHub.')}
+          </p>
+        </div>
+        <button className="perfil-botao vermelho" onClick={aoBaixarBackup} disabled={gerandoBackup}>
+          {gerandoBackup ? t('Preparando...') : t('Baixar backup')}
+        </button>
+        {erroDoBackup && <p className="signup-error">{erroDoBackup}</p>}
+      </div>
 
       <nav className="legal-abas moderacao-abas" aria-label={t('Seções da moderação')}>
         <button className={aba === 'aberta' ? 'legal-aba ativa' : 'legal-aba'} onClick={() => trocarAba('aberta')}>

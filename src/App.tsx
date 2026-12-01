@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { Fragment, useCallback, useEffect, useState } from 'react'
 import MovieRow from './components/MovieRow.tsx'
 import TopFive from './components/TopFive.tsx'
 import GenreFilter from './components/GenreFilter.tsx'
@@ -38,15 +38,21 @@ import {
 } from './api.ts'
 import type { Usuario } from './api.ts'
 import { nomeCategoria } from './categorias.ts'
+import { nomeDoGenero } from './i18n/generos.ts'
+import { useIdioma } from './i18n/useIdioma.ts'
 import './App.css'
 
 type Fileira = {
   title: string
+  genero?: string
+  busca?: string
   movies: Movie[]
 }
 
 type FileiraParaBuscar = {
   title: string
+  genero?: string
+  busca?: string
   parametros?: string
   buscar?: () => Promise<Movie[]>
 }
@@ -112,6 +118,7 @@ function montarPaginaInicial(generos: string[]): FileiraParaBuscar[] {
 }
 
 function App() {
+  const { t, idioma } = useIdioma()
   const [page, setPage] = useState<Page>(() => {
     const busca = new URLSearchParams(window.location.search)
     if (busca.get('redefinir')) return 'redefinir'
@@ -167,10 +174,6 @@ function App() {
   }, [busca])
 
   useEffect(() => {
-    buscarTop5()
-      .then(setTopFive)
-      .catch(() => setTopFive([]))
-
     buscarGeneros()
       .then(setGenres)
       .catch(() => setErroNosGeneros(true))
@@ -185,12 +188,39 @@ function App() {
             setPage('login')
           }
         }
-        if (logado) return buscarFavoritos().then(setFavorites)
       })
       .catch(() => setUsuario(null))
   }, [])
 
-  const chaveDoCatalogo = `${genre}|${buscaAtiva}|${genres.join(',')}`
+  useEffect(() => {
+    let atual = true
+    buscarTop5()
+      .then((lista) => {
+        if (atual) setTopFive(lista)
+      })
+      .catch(() => {
+        if (atual) setTopFive([])
+      })
+    return () => {
+      atual = false
+    }
+  }, [idioma])
+
+  const usuarioId = usuario?.id
+  useEffect(() => {
+    if (usuarioId === undefined) return
+    let atual = true
+    buscarFavoritos()
+      .then((lista) => {
+        if (atual) setFavorites(lista)
+      })
+      .catch(() => {})
+    return () => {
+      atual = false
+    }
+  }, [usuarioId, idioma])
+
+  const chaveDoCatalogo = `${idioma}|${genre}|${buscaAtiva}|${genres.join(',')}`
   const [cargaDoCatalogo, setCargaDoCatalogo] = useState<{ chave: string; status: 'pronto' | 'erro' } | null>(null)
   const status = erroNosGeneros
     ? 'erro'
@@ -204,7 +234,8 @@ function App() {
     const fileiras: FileiraParaBuscar[] = buscaAtiva
       ? [
           {
-            title: `Resultados para "${buscaAtiva}"`,
+            title: 'Resultados para "{busca}"',
+            busca: buscaAtiva,
             parametros: `busca=${encodeURIComponent(buscaAtiva)}&limite=50`,
           },
         ]
@@ -212,15 +243,18 @@ function App() {
         ? montarPaginaInicial(genres)
         : [
             {
-              title: `${genre}: os mais populares`,
+              title: '{genero}: os mais populares',
+              genero: genre,
               parametros: `genero=${encodeURIComponent(genre)}&limite=30`,
             },
             {
-              title: `${genre}: os mais bem avaliados`,
+              title: '{genero}: os mais bem avaliados',
+              genero: genre,
               parametros: `genero=${encodeURIComponent(genre)}&ordem=nota&limite=30`,
             },
             {
-              title: `${genre}: lançamentos`,
+              title: '{genero}: lançamentos',
+              genero: genre,
               parametros: `genero=${encodeURIComponent(genre)}&ordem=recentes&limite=30`,
             },
           ]
@@ -231,7 +265,7 @@ function App() {
       fileiras.map((fileira) => {
         const pedido = fileira.buscar ? fileira.buscar() : buscarFilmes(fileira.parametros ?? '')
         const seguro = fileira.buscar ? pedido.catch(() => [] as Movie[]) : pedido
-        return seguro.then((movies) => ({ title: fileira.title, movies }))
+        return seguro.then((movies) => ({ title: fileira.title, genero: fileira.genero, busca: fileira.busca, movies }))
       }),
     )
       .then((resultado) => {
@@ -239,7 +273,7 @@ function App() {
         const jaApareceu = new Set<number | string>()
 
         const semRepetidos = resultado.map((fileira) => ({
-          title: fileira.title,
+          ...fileira,
           movies: fileira.movies
             .filter((filme) => {
               const chave = filme.id ?? filme.title
@@ -364,188 +398,191 @@ function App() {
   return (
     <>
       <Navbar page={page} onNavigate={irPara} usuario={usuario} onSair={aoSair} naoLidas={naoLidas} />
+      <Fragment key={idioma}>
 
-      {page === 'catalogo' && (
-        <>
-          <section className="hero">
-            <h1 className="main-title">
-              Contra<span className="main-title-red">cena</span>
-            </h1>
-            <p className="subtitle">
-              Descubra seu próximo filme favorito.
-            </p>
-            {usuario && (
-              <p className="subtitle">
-                Favorite filmes e séries para encontrar quem tem o seu gosto em{' '}
-                <button className="link-inline" onClick={() => irPara('contracena')}>
-                  Sua contracena
-                </button>
-                .
-              </p>
-            )}
-          </section>
+        {page === 'catalogo' && (
+          <>
+            <section className="hero">
+              <h1 className="main-title">
+                Contra<span className="main-title-red">cena</span>
+              </h1>
+              <p className="subtitle">{t('Descubra seu próximo filme favorito.')}</p>
+              {usuario && (
+                <p className="subtitle">
+                  {t('Favorite filmes e séries para encontrar quem tem o seu gosto em')}{' '}
+                  <button className="link-inline" onClick={() => irPara('contracena')}>
+                    {t('Sua contracena')}
+                  </button>
+                  .
+                </p>
+              )}
+            </section>
 
-          {topFive.length > 0 && <TopFive movies={topFive} onOpen={setSelected} />}
+            {topFive.length > 0 && <TopFive movies={topFive} onOpen={setSelected} />}
 
-          {usuario && recommendations.length > 0 && (
-            <MovieRow
-              title="Recomendados para você"
-              movies={recommendations}
-              favorites={favoriteTitles}
-              onToggleFavorite={toggleFavorite}
-              onOpen={setSelected}
-            />
-          )}
-
-          {favorites.length > 0 && (
-            <MovieRow
-              title="Sua lista"
-              movies={favorites}
-              tag="Favorito"
-              favorites={favoriteTitles}
-              onToggleFavorite={toggleFavorite}
-              onOpen={setSelected}
-            />
-          )}
-
-          <GenreFilter
-            genres={['Todos', ...genres]}
-            selected={genre}
-            onSelect={setGenre}
-            busca={busca}
-            onBuscaChange={setBusca}
-          />
-
-          {status === 'carregando' && <p className="empty-message">Carregando filmes...</p>}
-
-          {status === 'erro' && (
-            <p className="empty-message">
-              Não consegui buscar os filmes. Confira se o servidor Python está ligado.
-            </p>
-          )}
-
-          {status === 'pronto' &&
-            rows.map((row) => (
+            {usuario && recommendations.length > 0 && (
               <MovieRow
-                key={row.title + genre}
-                title={row.title}
-                movies={row.movies}
+                title="Recomendados para você"
+                movies={recommendations}
                 favorites={favoriteTitles}
                 onToggleFavorite={toggleFavorite}
                 onOpen={setSelected}
               />
-            ))}
+            )}
 
-          {status === 'pronto' && rows.length === 0 && (
-            <p className="empty-message">
-              {buscaAtiva
-                ? `Nenhum filme encontrado para "${buscaAtiva}".`
-                : `Nenhum filme de ${genre} por aqui ainda.`}
-            </p>
-          )}
-        </>
-      )}
+            {favorites.length > 0 && (
+              <MovieRow
+                title={t('Sua lista')}
+                movies={favorites}
+                tag={t('Favorito')}
+                favorites={favoriteTitles}
+                onToggleFavorite={toggleFavorite}
+                onOpen={setSelected}
+              />
+            )}
 
-      {page === 'cadastro' && (
-        <SignupPage genres={genres} onCadastro={aoEntrar} onIrParaLogin={() => irPara('login')} />
-      )}
+            <GenreFilter
+              genres={['Todos', ...genres]}
+              selected={genre}
+              onSelect={setGenre}
+              busca={busca}
+              onBuscaChange={setBusca}
+            />
 
-      {page === 'login' && (
-        <LoginPage
-          aviso={avisoLogin}
-          onLogin={aoEntrar}
-          onIrParaCadastro={() => irPara('cadastro')}
-          onEsqueciSenha={() => irPara('esqueci')}
-        />
-      )}
+            {status === 'carregando' && <p className="empty-message">{t('Carregando filmes...')}</p>}
 
-      {page === 'esqueci' && <EsqueciSenhaPage onVoltarParaLogin={() => irPara('login')} />}
+            {status === 'erro' && (
+              <p className="empty-message">
+                {t('Não consegui buscar os filmes. Tenta de novo daqui a pouco.')}
+              </p>
+            )}
 
-      {page === 'redefinir' && (
-        <RedefinirSenhaPage
-          token={tokenDeRedefinicao}
-          onPronto={aoEntrar}
-          onPedirOutroLink={() => irPara('esqueci')}
-        />
-      )}
+            {status === 'pronto' &&
+              rows.map((row) => (
+                <MovieRow
+                  key={row.title + genre}
+                  title={t(row.title, {
+                    genero: row.genero ? nomeDoGenero(row.genero, idioma) : '',
+                    busca: row.busca ?? '',
+                  })}
+                  movies={row.movies}
+                  favorites={favoriteTitles}
+                  onToggleFavorite={toggleFavorite}
+                  onOpen={setSelected}
+                />
+              ))}
 
-      {page === 'contracena' && usuario && (
-        <MatchesPage
-          usuario={usuario}
-          totalFavoritos={favorites.length}
-          onOpen={setSelected}
-          onIrParaCatalogo={() => irPara('catalogo')}
-          onConversar={conversarCom}
-          onVerPerfil={setPerfilAberto}
-        />
-      )}
+            {status === 'pronto' && rows.length === 0 && (
+              <p className="empty-message">
+                {buscaAtiva
+                  ? t('Nenhum filme encontrado para "{busca}".', { busca: buscaAtiva })
+                  : t('Nenhum filme de {genero} por aqui ainda.', { genero: nomeDoGenero(genre, idioma) })}
+              </p>
+            )}
+          </>
+        )}
 
-      {page === 'chat' && usuario && (
-        <ChatPage
-          key={conversaInicial ?? 'lista'}
-          usuario={usuario}
-          conversaInicial={conversaInicial}
-          onIrParaContracena={() => irPara('contracena')}
-          onVerPerfil={setPerfilAberto}
-        />
-      )}
+        {page === 'cadastro' && (
+          <SignupPage genres={genres} onCadastro={aoEntrar} onIrParaLogin={() => irPara('login')} />
+        )}
 
-      {page === 'sessoes' && usuario && (
-        <SessoesPage usuario={usuario} onAbrirSala={abrirSessao} onIrParaCatalogo={() => irPara('catalogo')} />
-      )}
+        {page === 'login' && (
+          <LoginPage
+            aviso={avisoLogin && t(avisoLogin)}
+            onLogin={aoEntrar}
+            onIrParaCadastro={() => irPara('cadastro')}
+            onEsqueciSenha={() => irPara('esqueci')}
+          />
+        )}
 
-      {page === 'sala' && usuario && salaAberta && (
-        <SalaPage salaId={salaAberta} usuario={usuario} onVoltar={() => irPara('sessoes')} />
-      )}
+        {page === 'esqueci' && <EsqueciSenhaPage onVoltarParaLogin={() => irPara('login')} />}
 
-      {usuario && <AvisoDeSessao usuario={usuario} salaAtual={page === 'sala' ? salaAberta : null} onAbrir={abrirSessao} />}
+        {page === 'redefinir' && (
+          <RedefinirSenhaPage
+            token={tokenDeRedefinicao}
+            onPronto={aoEntrar}
+            onPedirOutroLink={() => irPara('esqueci')}
+          />
+        )}
 
-      {usuario && (
-        <Notificacoes
-          usuario={usuario}
-          naTelaDeConversas={page === 'chat'}
-          onAbrirConversa={conversarCom}
-          onMensagemNova={() => {
-            if (page !== 'chat') setNaoLidas((total) => total + 1)
-          }}
-        />
-      )}
+        {page === 'contracena' && usuario && (
+          <MatchesPage
+            usuario={usuario}
+            totalFavoritos={favorites.length}
+            onOpen={setSelected}
+            onIrParaCatalogo={() => irPara('catalogo')}
+            onConversar={conversarCom}
+            onVerPerfil={setPerfilAberto}
+          />
+        )}
 
-      {page === 'perfil' && usuario && (
-        <PerfilPage
-          usuario={usuario}
-          favoritos={favorites}
-          onAtualizar={setUsuario}
-          onOpen={setSelected}
-          onContaExcluida={aoExcluirConta}
-        />
-      )}
+        {page === 'chat' && usuario && (
+          <ChatPage
+            key={conversaInicial ?? 'lista'}
+            usuario={usuario}
+            conversaInicial={conversaInicial}
+            onIrParaContracena={() => irPara('contracena')}
+            onVerPerfil={setPerfilAberto}
+          />
+        )}
 
-      {perfilAberto !== null && usuario && (
-        <ProfileModal
-          usuarioId={perfilAberto}
-          pausado={selected !== null}
-          onClose={fecharPerfil}
-          onOpen={setSelected}
-          onConversar={conversarCom}
-        />
-      )}
+        {page === 'sessoes' && usuario && (
+          <SessoesPage usuario={usuario} onAbrirSala={abrirSessao} onIrParaCatalogo={() => irPara('catalogo')} />
+        )}
 
-      {ehDocumento(page) && <LegalPage documento={page} onTrocar={abrirDocumento} />}
+        {page === 'sala' && usuario && salaAberta && (
+          <SalaPage salaId={salaAberta} usuario={usuario} onVoltar={() => irPara('sessoes')} />
+        )}
 
-      {page === 'moderacao' && usuario?.admin && <ModeracaoPage />}
+        {usuario && <AvisoDeSessao usuario={usuario} salaAtual={page === 'sala' ? salaAberta : null} onAbrir={abrirSessao} />}
 
-      {page !== 'chat' && page !== 'sala' && <Rodape onAbrirDocumento={abrirDocumento} />}
+        {usuario && (
+          <Notificacoes
+            usuario={usuario}
+            naTelaDeConversas={page === 'chat'}
+            onAbrirConversa={conversarCom}
+            onMensagemNova={() => {
+              if (page !== 'chat') setNaoLidas((total) => total + 1)
+            }}
+          />
+        )}
 
-      {selected && (
-        <MovieModal
-          movie={selected}
-          isFavorite={favoriteTitles.includes(selected.title)}
-          onToggleFavorite={toggleFavorite}
-          onClose={fecharModal}
-          onAssistirJunto={usuario ? assistirTrailerJunto : undefined}
-        />
-      )}
+        {page === 'perfil' && usuario && (
+          <PerfilPage
+            usuario={usuario}
+            favoritos={favorites}
+            onAtualizar={setUsuario}
+            onOpen={setSelected}
+            onContaExcluida={aoExcluirConta}
+          />
+        )}
+
+        {perfilAberto !== null && usuario && (
+          <ProfileModal
+            usuarioId={perfilAberto}
+            pausado={selected !== null}
+            onClose={fecharPerfil}
+            onOpen={setSelected}
+            onConversar={conversarCom}
+          />
+        )}
+
+        {ehDocumento(page) && <LegalPage documento={page} onTrocar={abrirDocumento} />}
+
+        {page === 'moderacao' && usuario?.admin && <ModeracaoPage />}
+
+        {page !== 'chat' && page !== 'sala' && <Rodape onAbrirDocumento={abrirDocumento} />}
+
+        {selected && (
+          <MovieModal
+            movie={selected}
+            isFavorite={favoriteTitles.includes(selected.title)}
+            onToggleFavorite={toggleFavorite}
+            onClose={fecharModal}
+            onAssistirJunto={usuario ? assistirTrailerJunto : undefined}
+          />
+        )}
+      </Fragment>
     </>
   )
 }

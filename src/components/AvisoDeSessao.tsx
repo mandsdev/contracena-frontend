@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ouvirTempoReal } from '../api.ts'
 import type { Sala, Usuario } from '../api.ts'
 import Avatar from './Avatar.tsx'
+import { useIdioma } from '../i18n/useIdioma.ts'
 
 type AvisoDeSessaoProps = {
   usuario: Usuario
@@ -10,6 +11,7 @@ type AvisoDeSessaoProps = {
 }
 
 function AvisoDeSessao({ usuario, salaAtual, onAbrir }: AvisoDeSessaoProps) {
+  const { t } = useIdioma()
   const [sala, setSala] = useState<Sala | null>(null)
 
   useEffect(() => {
@@ -31,7 +33,9 @@ function AvisoDeSessao({ usuario, salaAtual, onAbrir }: AvisoDeSessaoProps) {
     <div className="aviso-sessao" role="status">
       <Avatar nome={sala.dono.nome} fotoUrl={sala.dono.fotoUrl} tamanho={40} />
       <div className="aviso-sessao-texto">
-        <p className="aviso-sessao-quem">{sala.dono.nome.replace(' (teste)', '').split(' ')[0]} está assistindo</p>
+        <p className="aviso-sessao-quem">
+          {t('{nome} está assistindo', { nome: sala.dono.nome.replace(' (teste)', '').split(' ')[0] })}
+        </p>
         <p className="aviso-sessao-titulo">{sala.titulo}</p>
       </div>
       <button
@@ -41,9 +45,9 @@ function AvisoDeSessao({ usuario, salaAtual, onAbrir }: AvisoDeSessaoProps) {
           setSala(null)
         }}
       >
-        Entrar
+        {t('Entrar')}
       </button>
-      <button className="aviso-sessao-fechar" onClick={() => setSala(null)} aria-label="Fechar aviso">
+      <button className="aviso-sessao-fechar" onClick={() => setSala(null)} aria-label={t('Fechar aviso')}>
         ×
       </button>
     </div>

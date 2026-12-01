@@ -1,4 +1,6 @@
 import type { Movie } from './components/MovieCard.tsx'
+import { idiomaAtual } from './i18n/idioma.ts'
+import { traduzirTexto } from './i18n/traduzir.ts'
 
 const API_URL = '/api'
 const WEBSOCKET_URL = `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.host}/api/ws`
@@ -34,7 +36,7 @@ function salvarToken(token: string | null) {
 }
 
 async function pedir<T>(caminho: string, opcoes: RequestInit = {}): Promise<T> {
-  const headers: Record<string, string> = {}
+  const headers: Record<string, string> = { 'X-Idioma': idiomaAtual() }
   const token = lerToken()
   if (token) headers.Authorization = `Bearer ${token}`
   if (opcoes.body) headers['Content-Type'] = 'application/json'
@@ -42,7 +44,7 @@ async function pedir<T>(caminho: string, opcoes: RequestInit = {}): Promise<T> {
   const resposta = await fetch(API_URL + caminho, { ...opcoes, headers })
 
   if (!resposta.ok) {
-    let mensagem = 'O servidor respondeu com erro.'
+    let mensagem = traduzirTexto('O servidor respondeu com erro.')
     try {
       const dados = await resposta.json()
       if (typeof dados.detail === 'string') mensagem = dados.detail
@@ -191,7 +193,7 @@ export async function baixarMeusDados() {
   const resposta = await fetch(API_URL + '/eu/dados', {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   })
-  if (!resposta.ok) throw new ErroDaApi('Não consegui juntar seus dados agora. Tenta de novo?', resposta.status)
+  if (!resposta.ok) throw new ErroDaApi(traduzirTexto('Não consegui juntar seus dados agora. Tenta de novo?'), resposta.status)
   const arquivo = await resposta.blob()
   const endereco = URL.createObjectURL(arquivo)
   const link = document.createElement('a')

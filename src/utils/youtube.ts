@@ -1,3 +1,4 @@
+import { traduzirTexto } from '../i18n/traduzir.ts'
 
 export type PlayerDoYoutube = {
   playVideo: () => void
@@ -61,7 +62,7 @@ export function carregarApiDoYoutube() {
     script.async = true
     script.onerror = () => {
       carregando = null
-      reject(new Error('Não deu para carregar o YouTube. Confere sua internet?'))
+      reject(new Error(traduzirTexto('Não deu para carregar o YouTube. Confere sua internet?')))
     }
     document.head.appendChild(script)
   })
@@ -69,8 +70,8 @@ export function carregarApiDoYoutube() {
 }
 
 export function mensagemDeErroDoYoutube(codigo: number) {
-  if (codigo === 101 || codigo === 150) return 'Esse vídeo só pode ser visto no próprio YouTube.'
-  if (codigo === 100) return 'Esse vídeo saiu do ar ou é privado.'
-  if (codigo === 2) return 'Parece que tem algo errado com esse link.'
-  return 'O YouTube não conseguiu tocar esse vídeo agora.'
+  if (codigo === 101 || codigo === 150) return traduzirTexto('Esse vídeo só pode ser visto no próprio YouTube.')
+  if (codigo === 100) return traduzirTexto('Esse vídeo saiu do ar ou é privado.')
+  if (codigo === 2) return traduzirTexto('Parece que tem algo errado com esse link.')
+  return traduzirTexto('O YouTube não conseguiu tocar esse vídeo agora.')
 }

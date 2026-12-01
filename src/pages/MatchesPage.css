@@ -119,7 +119,7 @@
   min-width: 0;
   padding: 10px 12px 10px 14px;
   border: 1px solid var(--ink);
-  background-color: #ffffff;
+  background-color: var(--surface);
 }
 
 .matches-feitos-pessoa {
@@ -188,7 +188,7 @@
   min-width: 0;
   padding: 20px;
   border: 1px solid var(--ink);
-  background-color: #ffffff;
+  background-color: var(--surface);
 }
 
 .match.feito {

@@ -4,6 +4,7 @@ import type { Bloqueado, Usuario } from '../api.ts'
 import type { Movie } from '../components/MovieCard.tsx'
 import ProfileView from '../components/ProfileView.tsx'
 import ProfileEditor from '../components/ProfileEditor.tsx'
+import { useIdioma } from '../i18n/useIdioma.ts'
 import './SignupPage.css'
 import './PerfilPage.css'
 
@@ -16,6 +17,7 @@ type PerfilPageProps = {
 }
 
 function PerfilPage({ usuario, favoritos, onAtualizar, onOpen, onContaExcluida }: PerfilPageProps) {
+  const { t } = useIdioma()
   const [editando, setEditando] = useState(false)
   const [baixando, setBaixando] = useState(false)
   const [erroDownload, setErroDownload] = useState('')
@@ -49,11 +51,11 @@ function PerfilPage({ usuario, favoritos, onAtualizar, onOpen, onContaExcluida }
   async function confirmarExclusao(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (senha === '') {
-      setErro('Digite sua senha para confirmar.')
+      setErro(t('Digite sua senha para confirmar.'))
       return
     }
     if (!certeza) {
-      setErro('Marque a caixinha confirmando que entende que não dá para desfazer.')
+      setErro(t('Marque a caixinha confirmando que entende que não dá para desfazer.'))
       return
     }
 
@@ -63,7 +65,7 @@ function PerfilPage({ usuario, favoritos, onAtualizar, onOpen, onContaExcluida }
       await excluirConta(senha)
       onContaExcluida()
     } catch (falha) {
-      setErro(falha instanceof Error ? falha.message : 'Não consegui excluir a conta.')
+      setErro(falha instanceof Error ? falha.message : t('Não consegui excluir a conta.'))
       setEnviando(false)
     }
   }
@@ -72,9 +74,9 @@ function PerfilPage({ usuario, favoritos, onAtualizar, onOpen, onContaExcluida }
     <section className="conta">
       <header className="matches-header">
         <h1 className="matches-title">
-          Seu <span className="main-title-red">perfil</span>
+          {t('Seu')} <span className="main-title-red">{t('perfil')}</span>
         </h1>
-        <p className="matches-subtitle">É assim que as pessoas veem você quando abrem o seu perfil.</p>
+        <p className="matches-subtitle">{t('É assim que as pessoas veem você quando abrem o seu perfil.')}</p>
       </header>
 
       <div className="conta-perfil">
@@ -88,52 +90,51 @@ function PerfilPage({ usuario, favoritos, onAtualizar, onOpen, onContaExcluida }
         ) : (
           <ProfileView perfil={usuario} onOpen={onOpen}>
             <button className="perfil-botao" onClick={() => setEditando(true)}>
-              Editar perfil
+              {t('Editar perfil')}
             </button>
           </ProfileView>
         )}
       </div>
 
       <div className="conta-bloco">
-        <h2 className="conta-subtitulo">Conta</h2>
+        <h2 className="conta-subtitulo">{t('Conta')}</h2>
         <dl className="conta-dados">
-          <dt>E-mail</dt>
+          <dt>{t('E-mail')}</dt>
           <dd>{usuario.email}</dd>
         </dl>
-        <p className="conta-texto">Seu e-mail não aparece para outras pessoas.</p>
+        <p className="conta-texto">{t('Seu e-mail não aparece para outras pessoas.')}</p>
       </div>
 
       <div className="conta-bloco">
-        <h2 className="conta-subtitulo">Pessoas bloqueadas</h2>
-        {statusBloqueados === 'carregando' && <p className="conta-texto">Carregando...</p>}
+        <h2 className="conta-subtitulo">{t('Pessoas bloqueadas')}</h2>
+        {statusBloqueados === 'carregando' && <p className="conta-texto">{t('Carregando...')}</p>}
         {statusBloqueados === 'erro' && (
-          <p className="conta-texto">Não consegui buscar a lista. Confira se o servidor está ligado.</p>
+          <p className="conta-texto">{t('Não consegui buscar a lista. Tenta de novo daqui a pouco.')}</p>
         )}
         {statusBloqueados === 'pronto' && bloqueados.length === 0 && (
-          <p className="conta-texto">Você não bloqueou ninguém.</p>
+          <p className="conta-texto">{t('Você não bloqueou ninguém.')}</p>
         )}
         {bloqueados.length > 0 && (
           <ul className="conta-bloqueados">
             {bloqueados.map((pessoa) => (
               <li key={pessoa.id}>
                 <span>{pessoa.nome.replace(' (teste)', '')}</span>
-                <button onClick={() => tirarBloqueio(pessoa.id)}>Desbloquear</button>
+                <button onClick={() => tirarBloqueio(pessoa.id)}>{t('Desbloquear')}</button>
               </li>
             ))}
           </ul>
         )}
         {bloqueados.length > 0 && (
           <p className="conta-texto">
-            Desbloquear não refaz o match: vocês voltam a se ver em Sua contracena e podem dar match de novo.
+            {t('Desbloquear não refaz o match: vocês voltam a se ver em Sua contracena e podem dar match de novo.')}
           </p>
         )}
       </div>
 
       <div className="conta-bloco">
-        <h2 className="conta-subtitulo">Seus dados</h2>
+        <h2 className="conta-subtitulo">{t('Seus dados')}</h2>
         <p className="conta-texto">
-          Baixe uma cópia de tudo o que o Contracena guarda sobre você: conta, perfil, favoritos, matches, mensagens e
-          sessões.
+          {t('Baixe uma cópia de tudo o que o Contracena guarda sobre você: conta, perfil, favoritos, matches, mensagens e sessões.')}
         </p>
         <button
           className="perfil-botao conta-baixar"
@@ -144,38 +145,38 @@ function PerfilPage({ usuario, favoritos, onAtualizar, onOpen, onContaExcluida }
             try {
               await baixarMeusDados()
             } catch (falha) {
-              setErroDownload(falha instanceof Error ? falha.message : 'Não deu certo. Tenta de novo?')
+              setErroDownload(falha instanceof Error ? falha.message : t('Não deu certo. Tenta de novo?'))
             } finally {
               setBaixando(false)
             }
           }}
         >
-          {baixando ? 'Preparando...' : 'Baixar meus dados'}
+          {baixando ? t('Preparando...') : t('Baixar meus dados')}
         </button>
         {erroDownload && <p className="signup-error">{erroDownload}</p>}
         <p className="conta-texto">
-          Saiba mais na nossa{' '}
+          {t('Saiba mais na nossa')}{' '}
           <a className="conta-link" href="/?pagina=privacidade" target="_blank" rel="noreferrer">
-            Política de privacidade
+            {t('Política de privacidade')}
           </a>
           .
         </p>
       </div>
 
       <div className="conta-bloco conta-perigo">
-        <h2 className="conta-subtitulo">Excluir conta</h2>
+        <h2 className="conta-subtitulo">{t('Excluir conta')}</h2>
         <p className="conta-texto">
-          Isso apaga para sempre seu perfil, seus favoritos, seus matches e todas as suas conversas.
+          {t('Isso apaga para sempre seu perfil, seus favoritos, seus matches e todas as suas conversas.')}
         </p>
 
         {!excluindo ? (
           <button className="conta-botao-perigo" onClick={() => setExcluindo(true)}>
-            Quero excluir minha conta
+            {t('Quero excluir minha conta')}
           </button>
         ) : (
           <form className="conta-form" onSubmit={confirmarExclusao}>
             <label className="signup-label">
-              Sua senha
+              {t('Sua senha')}
               <input
                 className="signup-input"
                 type="password"
@@ -187,7 +188,7 @@ function PerfilPage({ usuario, favoritos, onAtualizar, onOpen, onContaExcluida }
 
             <label className="conta-check">
               <input type="checkbox" checked={certeza} onChange={(e) => setCerteza(e.target.checked)} />
-              Entendo que não dá para desfazer.
+              {t('Entendo que não dá para desfazer.')}
             </label>
 
             {erro && <p className="signup-error">{erro}</p>}
@@ -202,10 +203,10 @@ function PerfilPage({ usuario, favoritos, onAtualizar, onOpen, onContaExcluida }
                   setErro('')
                 }}
               >
-                Cancelar
+                {t('Cancelar')}
               </button>
               <button type="submit" className="conta-botao-perigo" disabled={enviando}>
-                {enviando ? 'Excluindo...' : 'Excluir para sempre'}
+                {enviando ? t('Excluindo...') : t('Excluir para sempre')}
               </button>
             </div>
           </form>

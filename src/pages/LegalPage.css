@@ -63,6 +63,13 @@
   border-left: 3px solid var(--red);
 }
 
+.legal-aviso-traducao {
+  margin: 14px 0 0;
+  font-size: 14px;
+  font-style: italic;
+  color: var(--muted);
+}
+
 .legal-texto h2 {
   margin: 40px 0 0;
   padding-top: 20px;

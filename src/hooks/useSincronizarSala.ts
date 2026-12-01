@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { enviarTempoReal, ouvirTempoReal } from '../api.ts'
 import type { EstadoDaSala } from '../api.ts'
 import type { ControleDoPlayer, EventoDoPlayer } from '../components/PlayerDaSala.tsx'
+import { traduzirTexto } from '../i18n/traduzir.ts'
 
 const TOLERANCIA = 1.5
 const TOLERANCIA_DURANTE_O_VIDEO = 2.5
@@ -97,8 +98,10 @@ export function useSincronizarSala(
 
         if (msg.por && msg.por.id !== usuarioId && msg.acao) {
           const nome = msg.por.nome.replace(' (teste)', '').split(' ')[0]
-          const verbo = { play: 'deu play em', pause: 'pausou em', seek: 'pulou para' }[msg.acao]
-          setAviso(`${nome} ${verbo} ${formatarTempo(msg.estado.posicao)}`)
+          const frase = { play: '{nome} deu play em {tempo}', pause: '{nome} pausou em {tempo}', seek: '{nome} pulou para {tempo}' }[
+            msg.acao
+          ]
+          setAviso(traduzirTexto(frase, { nome, tempo: formatarTempo(msg.estado.posicao) }))
           clearTimeout(temporizadorDoAviso)
           temporizadorDoAviso = setTimeout(() => setAviso(''), 4000)
         }

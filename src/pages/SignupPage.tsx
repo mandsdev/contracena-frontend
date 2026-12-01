@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { cadastrar } from '../api.ts'
 import type { Usuario } from '../api.ts'
+import { nomeDoGenero } from '../i18n/generos.ts'
+import { useIdioma } from '../i18n/useIdioma.ts'
 import './SignupPage.css'
 
 type SignupPageProps = {
@@ -10,6 +12,7 @@ type SignupPageProps = {
 }
 
 function SignupPage({ genres: opcoes, onCadastro, onIrParaLogin }: SignupPageProps) {
+  const { t, idioma } = useIdioma()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -32,27 +35,27 @@ function SignupPage({ genres: opcoes, onCadastro, onIrParaLogin }: SignupPagePro
     event.preventDefault()
 
     if (name.trim() === '' || email.trim() === '' || password === '') {
-      setError('Preencha nome, e-mail e senha.')
+      setError(t('Preencha nome, e-mail e senha.'))
       return
     }
     if (!email.includes('@') || !email.includes('.')) {
-      setError('Digite um e-mail válido.')
+      setError(t('Digite um e-mail válido.'))
       return
     }
     if (password.length < 8) {
-      setError('A senha precisa ter pelo menos 8 caracteres.')
+      setError(t('A senha precisa ter pelo menos 8 caracteres.'))
       return
     }
     if (password !== confirmPassword) {
-      setError('As senhas não são iguais.')
+      setError(t('As senhas não são iguais.'))
       return
     }
     if (genres.length === 0) {
-      setError('Escolha pelo menos um gênero favorito.')
+      setError(t('Escolha pelo menos um gênero favorito.'))
       return
     }
     if (!aceitou) {
-      setError('Para criar a conta, confirme que tem 18 anos ou mais e que aceita os termos.')
+      setError(t('Para criar a conta, confirme que tem 18 anos ou mais e que aceita os termos.'))
       return
     }
 
@@ -62,7 +65,7 @@ function SignupPage({ genres: opcoes, onCadastro, onIrParaLogin }: SignupPagePro
       const usuario = await cadastrar({ nome: name, email, senha: password, generos: genres, aceitouTermos: aceitou })
       onCadastro(usuario)
     } catch (erro) {
-      setError(erro instanceof Error ? erro.message : 'Não consegui criar a conta.')
+      setError(erro instanceof Error ? erro.message : t('Não consegui criar a conta.'))
     } finally {
       setEnviando(false)
     }
@@ -71,49 +74,49 @@ function SignupPage({ genres: opcoes, onCadastro, onIrParaLogin }: SignupPagePro
   return (
     <section className="signup">
       <form className="signup-card" onSubmit={handleSubmit}>
-        <h1 className="signup-title">Criar conta</h1>
+        <h1 className="signup-title">{t('Criar conta')}</h1>
         <p className="signup-text">
-          Conte o que você gosta e o Contracena vai encontrar filmes, séries e pessoas com o seu gosto.
+          {t('Conte o que você gosta e o Contracena vai encontrar filmes, séries e pessoas com o seu gosto.')}
         </p>
 
         <label className="signup-label">
-          Nome
+          {t('Nome')}
           <input
             className="signup-input"
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Como você quer ser chamada?"
+            placeholder={t('Como você quer ser chamada?')}
             autoComplete="name"
           />
         </label>
 
         <label className="signup-label">
-          E-mail
+          {t('E-mail')}
           <input
             className="signup-input"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="voce@email.com"
+            placeholder={t('voce@email.com')}
             autoComplete="email"
           />
         </label>
 
         <label className="signup-label">
-          Senha
+          {t('Senha')}
           <input
             className="signup-input"
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="Mínimo de 8 caracteres"
+            placeholder={t('Mínimo de 8 caracteres')}
             autoComplete="new-password"
           />
         </label>
 
         <label className="signup-label">
-          Confirmar senha
+          {t('Confirmar senha')}
           <input
             className="signup-input"
             type="password"
@@ -123,7 +126,7 @@ function SignupPage({ genres: opcoes, onCadastro, onIrParaLogin }: SignupPagePro
           />
         </label>
 
-        <p className="signup-label">Gêneros favoritos</p>
+        <p className="signup-label">{t('Gêneros favoritos')}</p>
         <div className="genre-list">
           {opcoes.map((genre) => (
             <button
@@ -132,7 +135,7 @@ function SignupPage({ genres: opcoes, onCadastro, onIrParaLogin }: SignupPagePro
               className={genres.includes(genre) ? 'genre-chip selected' : 'genre-chip'}
               onClick={() => toggleGenre(genre)}
             >
-              {genre}
+              {nomeDoGenero(genre, idioma)}
             </button>
           ))}
         </div>
@@ -140,13 +143,13 @@ function SignupPage({ genres: opcoes, onCadastro, onIrParaLogin }: SignupPagePro
         <label className="signup-aceite">
           <input type="checkbox" checked={aceitou} onChange={(e) => setAceitou(e.target.checked)} />
           <span>
-            Tenho 18 anos ou mais e li e aceito os{' '}
+            {t('Tenho 18 anos ou mais e li e aceito os')}{' '}
             <a href="/?pagina=termos" target="_blank" rel="noreferrer">
-              Termos de uso
+              {t('Termos de uso')}
             </a>{' '}
-            e a{' '}
+            {t('e a')}{' '}
             <a href="/?pagina=privacidade" target="_blank" rel="noreferrer">
-              Política de privacidade
+              {t('Política de privacidade')}
             </a>
             .
           </span>
@@ -155,13 +158,13 @@ function SignupPage({ genres: opcoes, onCadastro, onIrParaLogin }: SignupPagePro
         {error !== '' && <p className="signup-error">{error}</p>}
 
         <button className="signup-submit" type="submit" disabled={enviando}>
-          {enviando ? 'Criando conta...' : 'Criar conta'}
+          {enviando ? t('Criando conta...') : t('Criar conta')}
         </button>
 
         <p className="signup-switch">
-          Já tem conta?{' '}
+          {t('Já tem conta?')}{' '}
           <button type="button" onClick={onIrParaLogin}>
-            Entrar
+            {t('Entrar')}
           </button>
         </p>
       </form>

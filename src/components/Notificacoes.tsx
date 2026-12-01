@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ouvirTempoReal } from '../api.ts'
 import type { Pessoa, Usuario } from '../api.ts'
 import Avatar from './Avatar.tsx'
+import { useIdioma } from '../i18n/useIdioma.ts'
 
 type Notificacao = {
   chave: string
@@ -26,6 +27,7 @@ function primeiroNome(nome: string) {
 }
 
 function Notificacoes({ usuario, naTelaDeConversas, onAbrirConversa, onMensagemNova }: NotificacoesProps) {
+  const { t } = useIdioma()
   const [avisos, setAvisos] = useState<Notificacao[]>([])
   const naConversas = useRef(naTelaDeConversas)
   const aoChegarMensagem = useRef(onMensagemNova)
@@ -79,7 +81,7 @@ function Notificacoes({ usuario, naTelaDeConversas, onAbrirConversa, onMensagemN
           chave: `match-${aviso.pessoa.id}`,
           tipo: 'match',
           pessoa: aviso.pessoa,
-          texto: 'Agora vocês podem conversar. Que tal puxar assunto?',
+          texto: '',
         })
       }
     })
@@ -97,12 +99,14 @@ function Notificacoes({ usuario, naTelaDeConversas, onAbrirConversa, onMensagemN
             <div className="notificacao-texto">
               <p className="notificacao-titulo">
                 {aviso.tipo === 'match'
-                  ? `${nome} deu match com você!`
+                  ? t('{nome} deu match com você!', { nome })
                   : aviso.quantidade > 1
-                    ? `${aviso.quantidade} mensagens novas de ${nome}`
-                    : `Nova mensagem de ${nome}`}
+                    ? t('{n} mensagens novas de {nome}', { n: aviso.quantidade, nome })
+                    : t('Nova mensagem de {nome}', { nome })}
               </p>
-              <p className="notificacao-previa">{aviso.texto}</p>
+              <p className="notificacao-previa">
+                {aviso.tipo === 'match' ? t('Agora vocês podem conversar. Que tal puxar assunto?') : aviso.texto}
+              </p>
             </div>
             <div className="notificacao-acoes">
               <button
@@ -112,9 +116,9 @@ function Notificacoes({ usuario, naTelaDeConversas, onAbrirConversa, onMensagemN
                   onAbrirConversa(aviso.pessoa.id)
                 }}
               >
-                {aviso.tipo === 'match' ? 'Conversar' : 'Responder'}
+                {aviso.tipo === 'match' ? t('Conversar') : t('Responder')}
               </button>
-              <button className="notificacao-fechar" onClick={() => fechar(aviso.chave)} aria-label="Fechar aviso">
+              <button className="notificacao-fechar" onClick={() => fechar(aviso.chave)} aria-label={t('Fechar aviso')}>
                 ×
               </button>
             </div>

@@ -3,6 +3,8 @@ import type { Movie } from './MovieCard.tsx'
 import { buscarDetalhes } from '../api.ts'
 import HeartIcon from './HeartIcon.tsx'
 import type { MovieDetails } from '../api.ts'
+import { nomeDoGenero } from '../i18n/generos.ts'
+import { useIdioma } from '../i18n/useIdioma.ts'
 
 type MovieModalProps = {
   movie: Movie
@@ -20,6 +22,7 @@ function formatarDuracao(minutos?: number | null) {
 }
 
 function MovieModal({ movie, isFavorite, onToggleFavorite, onClose, onAssistirJunto }: MovieModalProps) {
+  const { t, idioma } = useIdioma()
   const [resultado, setResultado] = useState<{ id: number; detalhes: MovieDetails | null; erro: boolean } | null>(
     null,
   )
@@ -36,7 +39,7 @@ function MovieModal({ movie, isFavorite, onToggleFavorite, onClose, onAssistirJu
     try {
       await onAssistirJunto(movie)
     } catch (falha) {
-      setErroSessao(falha instanceof Error ? falha.message : 'Não consegui abrir a sessão.')
+      setErroSessao(falha instanceof Error ? falha.message : t('Não consegui abrir a sessão.'))
       setAbrindoSessao(false)
     }
   }
@@ -71,9 +74,11 @@ function MovieModal({ movie, isFavorite, onToggleFavorite, onClose, onAssistirJu
 
   const filme = detalhes ?? movie
   const ano = filme.year
-  const generos = [filme.type === 'serie' ? 'Série' : null, ...filme.genres].filter(Boolean).join(' · ')
+  const generos = [filme.type === 'serie' ? t('Série') : null, ...filme.genres.map((genero) => nomeDoGenero(genero, idioma))]
+    .filter(Boolean)
+    .join(' · ')
   const temporadas = detalhes?.seasons
-    ? `${detalhes.seasons} ${detalhes.seasons === 1 ? 'temporada' : 'temporadas'}`
+    ? t(detalhes.seasons === 1 ? '{n} temporada' : '{n} temporadas', { n: detalhes.seasons })
     : ''
   const duracao = formatarDuracao(detalhes?.runtime) || temporadas
   const nota = filme.rating ? `★ ${filme.rating.toFixed(1)}` : ''
@@ -88,7 +93,7 @@ function MovieModal({ movie, isFavorite, onToggleFavorite, onClose, onAssistirJu
         aria-label={filme.title}
         onClick={(e) => e.stopPropagation()}
       >
-        <button className="modal-close" onClick={onClose} aria-label="Fechar">
+        <button className="modal-close" onClick={onClose} aria-label={t('Fechar')}>
           ×
         </button>
 
@@ -107,10 +112,10 @@ function MovieModal({ movie, isFavorite, onToggleFavorite, onClose, onAssistirJu
             </p>
           )}
 
-          <h3 className="modal-section-title">Elenco principal</h3>
+          <h3 className="modal-section-title">{t('Elenco principal')}</h3>
 
-          {!detalhes && !erro && <p className="modal-status">Carregando elenco...</p>}
-          {erro && <p className="modal-status">Não consegui carregar o elenco agora.</p>}
+          {!detalhes && !erro && <p className="modal-status">{t('Carregando elenco...')}</p>}
+          {erro && <p className="modal-status">{t('Não consegui carregar o elenco agora.')}</p>}
 
           {detalhes && (
             <ul className="modal-cast">
@@ -124,14 +129,14 @@ function MovieModal({ movie, isFavorite, onToggleFavorite, onClose, onAssistirJu
 
           {detalhes && (
             <>
-              <h3 className="modal-section-title">Onde assistir</h3>
+              <h3 className="modal-section-title">{t('Onde assistir')}</h3>
               {detalhes.watch ? (
                 <div className="modal-watch">
                   {(
                     [
-                      ['Assinatura', detalhes.watch.assinatura],
-                      ['Aluguel', detalhes.watch.aluguel],
-                      ['Compra', detalhes.watch.compra],
+                      [t('Assinatura'), detalhes.watch.assinatura],
+                      [t('Aluguel'), detalhes.watch.aluguel],
+                      [t('Compra'), detalhes.watch.compra],
                     ] as const
                   )
                     .filter(([, provedores]) => provedores.length > 0)
@@ -153,13 +158,13 @@ function MovieModal({ movie, isFavorite, onToggleFavorite, onClose, onAssistirJu
                     ))}
                   {detalhes.watch.link && (
                     <a className="modal-watch-link" href={detalhes.watch.link} target="_blank" rel="noreferrer">
-                      Ver todas as opções
+                      {t('Ver todas as opções')}
                     </a>
                   )}
-                  <p className="modal-watch-credito">Dados de streaming: JustWatch</p>
+                  <p className="modal-watch-credito">{t('Dados de streaming: JustWatch')}</p>
                 </div>
               ) : (
-                <p className="modal-status">Não encontramos onde assistir no Brasil agora.</p>
+                <p className="modal-status">{t('Não encontramos onde assistir no Brasil agora.')}</p>
               )}
             </>
           )}
@@ -169,13 +174,13 @@ function MovieModal({ movie, isFavorite, onToggleFavorite, onClose, onAssistirJu
             onClick={() => onToggleFavorite(filme)}
           >
             <HeartIcon filled={isFavorite} />
-            {isFavorite ? 'Na sua lista' : 'Adicionar à sua lista'}
+            {isFavorite ? t('Na sua lista') : t('Adicionar à sua lista')}
           </button>
 
           {onAssistirJunto && movie.id !== undefined && (
             <>
               <button className="modal-favorite modal-junto" onClick={assistirJunto} disabled={abrindoSessao}>
-                {abrindoSessao ? 'Abrindo sessão...' : 'Assistir trailer junto'}
+                {abrindoSessao ? t('Abrindo sessão...') : t('Assistir trailer junto')}
               </button>
               {erroSessao && <p className="modal-status">{erroSessao}</p>}
             </>

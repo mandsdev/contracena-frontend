@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { buscarSalas, criarSala, ouvirTempoReal } from '../api.ts'
 import type { Sala, Usuario } from '../api.ts'
 import Avatar from '../components/Avatar.tsx'
+import { useIdioma } from '../i18n/useIdioma.ts'
 import './SessoesPage.css'
 
 type SessoesPageProps = {
@@ -15,6 +16,7 @@ function capaDaSala(sala: Pick<Sala, 'fonte' | 'videoId'>) {
 }
 
 function SessoesPage({ usuario, onAbrirSala, onIrParaCatalogo }: SessoesPageProps) {
+  const { t } = useIdioma()
   const [salas, setSalas] = useState<Sala[]>([])
   const [status, setStatus] = useState<'carregando' | 'pronto' | 'erro'>('carregando')
   const [link, setLink] = useState('')
@@ -50,7 +52,7 @@ function SessoesPage({ usuario, onAbrirSala, onIrParaCatalogo }: SessoesPageProp
   async function criar(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (link.trim() === '') {
-      setErro('Faltou colar o link do vídeo.')
+      setErro(t('Faltou colar o link do vídeo.'))
       return
     }
     setErro('')
@@ -59,7 +61,7 @@ function SessoesPage({ usuario, onAbrirSala, onIrParaCatalogo }: SessoesPageProp
       const sala = await criarSala(link, ehDrive ? titulo : '')
       onAbrirSala(sala.id)
     } catch (falha) {
-      setErro(falha instanceof Error ? falha.message : 'Não consegui abrir a sessão. Tenta de novo?')
+      setErro(falha instanceof Error ? falha.message : t('Não consegui abrir a sessão. Tenta de novo?'))
       setCriando(false)
     }
   }
@@ -71,22 +73,22 @@ function SessoesPage({ usuario, onAbrirSala, onIrParaCatalogo }: SessoesPageProp
     <section className="sessoes">
       <header className="matches-header sessoes-header">
         <h1 className="matches-title">
-          Assistir <span className="main-title-red">junto</span>
+          {t('Assistir')} <span className="main-title-red">{t('junto')}</span>
         </h1>
         <p className="matches-subtitle">
-          Escolha um vídeo, chame seus matches e assistam juntos. Se alguém pausar, pausa pra todo mundo.
+          {t('Escolha um vídeo, chame seus matches e assistam juntos. Se alguém pausar, pausa pra todo mundo.')}
         </p>
       </header>
 
       <form className="sessoes-nova" onSubmit={criar}>
-        <h2 className="sessoes-subtitulo">Nova sessão</h2>
+        <h2 className="sessoes-subtitulo">{t('Nova sessão')}</h2>
         <label className="signup-label">
-          Cole o link do YouTube ou do Google Drive
+          {t('Cole o link do YouTube ou do Google Drive')}
           <input
             className="signup-input"
             value={link}
             onChange={(e) => setLink(e.target.value)}
-            placeholder="Cole o link aqui"
+            placeholder={t('Cole o link aqui')}
             inputMode="url"
             autoComplete="off"
           />
@@ -95,18 +97,17 @@ function SessoesPage({ usuario, onAbrirSala, onIrParaCatalogo }: SessoesPageProp
         {ehDrive && (
           <>
             <label className="signup-label">
-              Nome da sessão (opcional)
+              {t('Nome da sessão (opcional)')}
               <input
                 className="signup-input"
                 value={titulo}
                 onChange={(e) => setTitulo(e.target.value)}
-                placeholder="Ex.: nosso curta"
+                placeholder={t('Ex.: nosso curta')}
                 maxLength={120}
               />
             </label>
             <p className="sessoes-dica">
-              No Drive, o vídeo precisa estar liberado para "qualquer pessoa com o link". E vale só vídeo que vocês
-              podem ver juntos, tá?
+              {t('No Drive, o vídeo precisa estar liberado para "qualquer pessoa com o link". E vale só vídeo que vocês podem ver juntos, tá?')}
             </p>
           </>
         )}
@@ -115,25 +116,25 @@ function SessoesPage({ usuario, onAbrirSala, onIrParaCatalogo }: SessoesPageProp
 
         <div className="sessoes-nova-botoes">
           <button className="perfil-botao vermelho" type="submit" disabled={criando}>
-            {criando ? 'Abrindo...' : 'Abrir sessão'}
+            {criando ? t('Abrindo...') : t('Abrir sessão')}
           </button>
           <button className="sessoes-trailer" type="button" onClick={onIrParaCatalogo}>
-            ou escolha um trailer no catálogo
+            {t('ou escolha um trailer no catálogo')}
           </button>
         </div>
       </form>
 
-      {status === 'carregando' && <p className="empty-message">Procurando sessões...</p>}
-      {status === 'erro' && <p className="empty-message">Não consegui buscar as sessões.</p>}
+      {status === 'carregando' && <p className="empty-message">{t('Procurando sessões...')}</p>}
+      {status === 'erro' && <p className="empty-message">{t('Não consegui buscar as sessões.')}</p>}
 
       {status === 'pronto' && (
         <>
-          {minhas.length > 0 && <ListaDeSalas titulo="Sua sessão" salas={minhas} onAbrir={onAbrirSala} />}
+          {minhas.length > 0 && <ListaDeSalas titulo={t('Sua sessão')} salas={minhas} onAbrir={onAbrirSala} />}
           <ListaDeSalas
-            titulo="Dos seus matches"
+            titulo={t('Dos seus matches')}
             salas={dosOutros}
             onAbrir={onAbrirSala}
-            vazio="Nenhum match assistindo nada agora. Quando alguém abrir uma sessão, ela aparece aqui."
+            vazio={t('Nenhum match assistindo nada agora. Quando alguém abrir uma sessão, ela aparece aqui.')}
           />
         </>
       )}
@@ -152,6 +153,7 @@ function ListaDeSalas({
   onAbrir: (id: string) => void
   vazio?: string
 }) {
+  const { t } = useIdioma()
   return (
     <div className="sessoes-lista-bloco">
       <h2 className="sessoes-subtitulo">{titulo}</h2>
@@ -165,7 +167,7 @@ function ListaDeSalas({
                 <span className="sessao-capa">
                   {capa ? <img src={capa} alt="" loading="lazy" /> : <span className="sessao-capa-drive">Drive</span>}
                   {sala.presentes.length > 0 && (
-                    <span className="sessao-ao-vivo">{sala.presentes.length} assistindo</span>
+                    <span className="sessao-ao-vivo">{t('{n} assistindo', { n: sala.presentes.length })}</span>
                   )}
                 </span>
                 <span className="sessao-texto">

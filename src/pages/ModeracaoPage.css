@@ -133,7 +133,7 @@
   align-self: flex-end;
   max-width: 80%;
   padding: 8px 12px;
-  background-color: #ffffff;
+  background-color: var(--surface);
   border: 1px solid var(--line);
 }
 
@@ -175,7 +175,7 @@
 .denuncia-decisao textarea {
   padding: 10px 12px;
   border: 1px solid var(--line);
-  background-color: #ffffff;
+  background-color: var(--surface);
   font-family: var(--font-text);
   font-size: 14px;
   resize: vertical;

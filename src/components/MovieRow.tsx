@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import MovieCard from './MovieCard.tsx'
 import { useArrastarParaRolar } from '../hooks/useArrastarParaRolar.ts'
 import type { Movie } from './MovieCard.tsx'
+import { useIdioma } from '../i18n/useIdioma.ts'
 
 type MovieRowProps = {
   title: string
@@ -13,6 +14,7 @@ type MovieRowProps = {
 }
 
 function MovieRow({ title, movies, tag, favorites = [], onToggleFavorite, onOpen }: MovieRowProps) {
+  const { t } = useIdioma()
   const listRef = useRef<HTMLDivElement>(null)
   const [podeVoltar, setPodeVoltar] = useState(false)
   const [podeAvancar, setPodeAvancar] = useState(false)
@@ -46,7 +48,7 @@ function MovieRow({ title, movies, tag, favorites = [], onToggleFavorite, onOpen
           className="row-arrow left"
           onClick={() => rolar(-1)}
           disabled={!podeVoltar}
-          aria-label={`Voltar em ${title}`}
+          aria-label={t('Voltar em {titulo}', { titulo: title })}
         >
           ‹
         </button>
@@ -68,7 +70,7 @@ function MovieRow({ title, movies, tag, favorites = [], onToggleFavorite, onOpen
           className="row-arrow right"
           onClick={() => rolar(1)}
           disabled={!podeAvancar}
-          aria-label={`Avançar em ${title}`}
+          aria-label={t('Avançar em {titulo}', { titulo: title })}
         >
           ›
         </button>

@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Usuario } from '../api.ts'
 import Avatar from './Avatar.tsx'
+import SeletorDeIdioma from '../i18n/SeletorDeIdioma.tsx'
+import BotaoDeTema from '../tema/BotaoDeTema.tsx'
 import type { Documento } from '../legal/config.ts'
+import { useIdioma } from '../i18n/useIdioma.ts'
 
 export type Page = 'catalogo' | 'cadastro' | 'login' | 'contracena' | 'chat' | 'perfil' | 'sessoes' | 'sala' | 'esqueci' | 'redefinir' | 'moderacao' | Documento
 
@@ -14,6 +17,7 @@ type NavbarProps = {
 }
 
 function Navbar({ page, onNavigate, usuario, onSair, naoLidas = 0 }: NavbarProps) {
+  const { t } = useIdioma()
   const [menuAberto, setMenuAberto] = useState(false)
   const [paginaDoMenu, setPaginaDoMenu] = useState(page)
   const navRef = useRef<HTMLElement>(null)
@@ -65,9 +69,9 @@ function Navbar({ page, onNavigate, usuario, onSair, naoLidas = 0 }: NavbarProps
           <span />
           <span />
         </span>
-        {menuAberto ? 'Fechar' : 'Menu'}
+        {menuAberto ? t('Fechar') : t('Menu')}
         {naoLidas > 0 && !menuAberto && (
-          <span className="navbar-contador" aria-label={`${naoLidas} mensagens novas`}>
+          <span className="navbar-contador" aria-label={t('{n} mensagens novas', { n: naoLidas })}>
             {naoLidas > 9 ? '9+' : naoLidas}
           </span>
         )}
@@ -75,31 +79,31 @@ function Navbar({ page, onNavigate, usuario, onSair, naoLidas = 0 }: NavbarProps
 
       <div id="menu-principal" className={menuAberto ? 'navbar-links aberto' : 'navbar-links'}>
         <button className={classe('catalogo')} onClick={() => ir('catalogo')}>
-          Início
+          {t('Início')}
         </button>
 
         {usuario ? (
           <>
             <button className={classe('contracena')} onClick={() => ir('contracena')}>
-              Sua contracena
+              {t('Sua contracena')}
             </button>
             <button className={classe('chat')} onClick={() => ir('chat')}>
-              Conversas
+              {t('Conversas')}
               {naoLidas > 0 && <span className="navbar-contador">{naoLidas > 9 ? '9+' : naoLidas}</span>}
             </button>
             <button
               className={page === 'sessoes' || page === 'sala' ? 'navbar-link active' : 'navbar-link'}
               onClick={() => ir('sessoes')}
             >
-              Assistir junto
+              {t('Assistir junto')}
             </button>
             <button className={classe('perfil', 'navbar-link navbar-perfil')} onClick={() => ir('perfil')}>
               <Avatar nome={usuario.nome} fotoUrl={usuario.fotoUrl} tamanho={24} />
-              Perfil
+              {t('Perfil')}
             </button>
             {usuario.admin && (
               <button className={classe('moderacao')} onClick={() => ir('moderacao')}>
-                Moderação
+                {t('Moderação')}
               </button>
             )}
             <button
@@ -109,19 +113,23 @@ function Navbar({ page, onNavigate, usuario, onSair, naoLidas = 0 }: NavbarProps
                 onSair()
               }}
             >
-              Sair
+              {t('Sair')}
             </button>
           </>
         ) : (
           <>
             <button className={classe('login')} onClick={() => ir('login')}>
-              Entrar
+              {t('Entrar')}
             </button>
             <button className={classe('cadastro', 'navbar-button')} onClick={() => ir('cadastro')}>
-              Criar conta
+              {t('Criar conta')}
             </button>
           </>
         )}
+        <div className="navbar-preferencias">
+          <SeletorDeIdioma />
+          <BotaoDeTema />
+        </div>
       </div>
     </nav>
   )

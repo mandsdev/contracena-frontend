@@ -10,7 +10,7 @@ function Cookies() {
 
       <h2>1. O que o próprio Contracena guarda</h2>
       <p>
-        O Contracena <strong>não usa cookies</strong>. Ele guarda apenas uma informação no armazenamento local do seu
+        O Contracena <strong>não usa cookies</strong>. Ele guarda só estas informações no armazenamento local do seu
         navegador (o "localStorage", que funciona parecido com um cookie):
       </p>
       <div className="legal-tabela">
@@ -30,13 +30,28 @@ function Cookies() {
               <td>Manter você logada(o) entre uma visita e outra.</td>
               <td>Até você clicar em "Sair" ou excluir a conta.</td>
             </tr>
+            <tr>
+              <td>
+                <code>contracena-idioma</code>
+              </td>
+              <td>Lembrar o idioma que você escolheu.</td>
+              <td>Até você trocar de idioma ou apagar os dados do site.</td>
+            </tr>
+            <tr>
+              <td>
+                <code>contracena-tema</code>
+              </td>
+              <td>Lembrar se você prefere o modo claro ou o noturno.</td>
+              <td>Até você trocar o tema ou apagar os dados do site.</td>
+            </tr>
           </tbody>
         </table>
       </div>
       <p>
-        Ele é <strong>essencial</strong>: sem ele, você teria que entrar de novo toda vez que abrisse uma página. Por
-        isso, ele não precisa de consentimento e não aparece nenhum aviso de cookies chato na tela. Se você não estiver
-        logada(o), nada é guardado.
+        O <code>contracena-token</code> é <strong>essencial</strong>: sem ele, você teria que entrar de novo toda vez
+        que abrisse uma página. Os outros dois só guardam as suas escolhas de idioma e de tema. Nenhum deles serve para
+        te identificar ou te acompanhar, por isso não precisam de consentimento e não aparece nenhum aviso de cookies
+        chato na tela.
       </p>
 
       <h2>2. O que não fazemos</h2>

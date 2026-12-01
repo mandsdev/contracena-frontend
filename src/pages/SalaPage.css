@@ -193,7 +193,7 @@
   flex-direction: column;
   height: min(620px, calc(100vh - 140px));
   border: 1px solid var(--ink);
-  background-color: #ffffff;
+  background-color: var(--surface);
 }
 
 .sala-chat-topo {
@@ -349,7 +349,7 @@
   min-width: 0;
   padding: 15px 16px;
   border: none;
-  background-color: #ffffff;
+  background-color: var(--surface);
   font-family: var(--font-text);
   font-size: 15px;
   outline: none;

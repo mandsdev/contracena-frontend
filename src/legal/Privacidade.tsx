@@ -103,6 +103,11 @@ function Privacidade() {
         Esses serviços recebem informações técnicas, como seu endereço IP, e seguem as próprias políticas de
         privacidade. O Contracena não envia para eles seus dados de cadastro.
       </p>
+      <p>
+        <strong>Onde os dados ficam:</strong> o servidor e o banco de dados do Contracena estão na Railway, uma empresa
+        de hospedagem, em servidores nos Estados Unidos. Por isso, seus dados são transferidos para fora do Brasil, o que
+        a LGPD permite quando é necessário para entregar o serviço que você pediu.
+      </p>
 
       <h2>6. Por quanto tempo guardamos</h2>
       <p>
@@ -116,7 +121,7 @@ function Privacidade() {
         <li>Senhas guardadas só como hash, com um método feito para dificultar ataques.</li>
         <li>Códigos de acesso aleatórios e difíceis de adivinhar.</li>
         <li>Fotos verificadas antes de serem salvas, para impedir arquivos disfarçados.</li>
-        <li>Conexão criptografada (HTTPS) quando o site estiver publicado na internet.</li>
+        <li>Conexão criptografada (HTTPS).</li>
       </ul>
       <p>
         Nenhum sistema é 100% invulnerável. Se acontecer algum incidente de segurança que possa te afetar, você será

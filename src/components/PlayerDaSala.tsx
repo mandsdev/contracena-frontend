@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ESTADO_DO_YOUTUBE, carregarApiDoYoutube, mensagemDeErroDoYoutube } from '../utils/youtube.ts'
 import type { PlayerDoYoutube } from '../utils/youtube.ts'
+import { traduzirTexto } from '../i18n/traduzir.ts'
 
 export type ControleDoPlayer = {
   tocar: () => void
@@ -140,8 +141,9 @@ function PlayerDoDriveNaSala({ videoId, onPronto, onEvento }: Omit<PlayerDaSalaP
         onPause={() => callbacks.current.onEvento('pause')}
         onError={() =>
           setErro(
-            'O Drive não liberou esse vídeo. Confere se ele está aberto para "qualquer pessoa com o link". ' +
-              'Se for um arquivo muito grande, o Google às vezes segura por algumas horas.',
+            traduzirTexto(
+              'O Drive não liberou esse vídeo. Confere se ele está aberto para "qualquer pessoa com o link". Se for um arquivo muito grande, o Google às vezes segura por algumas horas.',
+            ),
           )
         }
       />

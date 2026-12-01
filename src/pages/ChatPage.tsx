@@ -10,6 +10,8 @@ import {
 } from '../api.ts'
 import type { Conversa, Mensagem, Usuario } from '../api.ts'
 import Avatar from '../components/Avatar.tsx'
+import { LOCALE } from '../i18n/idioma.ts'
+import { useIdioma } from '../i18n/useIdioma.ts'
 import './ChatPage.css'
 
 type ChatPageProps = {
@@ -23,13 +25,14 @@ function primeiroNome(nome: string) {
   return nome.replace(' (teste)', '').split(' ')[0]
 }
 
-function horario(criadoEm: string) {
+function horario(criadoEm: string, locale: string) {
   const data = new Date(criadoEm.replace(' ', 'T') + 'Z')
   if (Number.isNaN(data.getTime())) return ''
-  return data.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+  return data.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
 }
 
 function ChatPage({ usuario, conversaInicial, onIrParaContracena, onVerPerfil }: ChatPageProps) {
+  const { t, idioma } = useIdioma()
   const [conversas, setConversas] = useState<Conversa[]>([])
   const [aberta, setAberta] = useState<number | null>(conversaInicial)
   const [mensagens, setMensagens] = useState<Mensagem[]>([])
@@ -80,12 +83,12 @@ function ChatPage({ usuario, conversaInicial, onIrParaContracena, onVerPerfil }:
         if (atual) setMensagens(lista)
       })
       .catch(() => {
-        if (atual) setErroEnvio('Não consegui abrir essa conversa.')
+        if (atual) setErroEnvio(t('Não consegui abrir essa conversa.'))
       })
     return () => {
       atual = false
     }
-  }, [aberta])
+  }, [aberta, t])
 
   useEffect(() => {
     return ouvirMensagens((conversaCom, mensagem) => {
@@ -116,7 +119,7 @@ function ChatPage({ usuario, conversaInicial, onIrParaContracena, onVerPerfil }:
       setMensagens((lista) => (lista.some((m) => m.id === nova.id) ? lista : [...lista, nova]))
       setTexto('')
     } catch (erro) {
-      setErroEnvio(erro instanceof Error ? erro.message : 'Não consegui enviar.')
+      setErroEnvio(erro instanceof Error ? erro.message : t('Não consegui enviar.'))
     } finally {
       setEnviando(false)
     }
@@ -133,12 +136,12 @@ function ChatPage({ usuario, conversaInicial, onIrParaContracena, onVerPerfil }:
     event.preventDefault()
     if (aberta === null || acao === null || processando) return
     if (acao === 'denunciar' && motivo === '') {
-      setErroAcao('Escolha um motivo.')
+      setErroAcao(t('Escolha um motivo.'))
       return
     }
 
     const pessoa = conversas.find((c) => c.usuario.id === aberta)
-    const nome = pessoa ? primeiroNome(pessoa.usuario.nome) : 'Essa pessoa'
+    const nome = pessoa ? primeiroNome(pessoa.usuario.nome) : t('Essa pessoa')
 
     setProcessando(true)
     setErroAcao('')
@@ -151,11 +154,11 @@ function ChatPage({ usuario, conversaInicial, onIrParaContracena, onVerPerfil }:
       setMensagens([])
       setAviso(
         acao === 'bloquear'
-          ? `Pronto, ${nome} foi bloqueado(a). Vocês não se veem mais por aqui.`
-          : `Recebemos sua denúncia. ${nome} foi bloqueado(a) e não vai mais falar com você.`,
+          ? t('Pronto, {nome} foi bloqueado(a). Vocês não se veem mais por aqui.', { nome })
+          : t('Recebemos sua denúncia. {nome} foi bloqueado(a) e não vai mais falar com você.', { nome }),
       )
     } catch (erro) {
-      setErroAcao(erro instanceof Error ? erro.message : 'Não deu certo. Tente de novo.')
+      setErroAcao(erro instanceof Error ? erro.message : t('Não deu certo. Tente de novo.'))
     } finally {
       setProcessando(false)
     }
@@ -163,26 +166,26 @@ function ChatPage({ usuario, conversaInicial, onIrParaContracena, onVerPerfil }:
 
   const conversaAberta = conversas.find((c) => c.usuario.id === aberta) ?? null
   const sugestao = conversaAberta?.emComum
-    ? `Oi! Vi que você também ama ${conversaAberta.emComum.title}. O que mais te marcou?`
-    : 'Oi! Parece que a gente tem o mesmo gosto pra filmes. O que você tá assistindo?'
+    ? t('Oi! Vi que você também ama {titulo}. O que mais te marcou?', { titulo: conversaAberta.emComum.title })
+    : t('Oi! Parece que a gente tem o mesmo gosto pra filmes. O que você tá assistindo?')
 
   return (
     <section className={aberta !== null ? 'chat conversando' : 'chat'}>
       <header className="chat-header">
         <h1 className="matches-title">
-          Suas <span className="main-title-red">conversas</span>
+          {t('Suas')} <span className="main-title-red">{t('conversas')}</span>
         </h1>
       </header>
 
-      {status === 'carregando' && <p className="empty-message">Carregando conversas...</p>}
+      {status === 'carregando' && <p className="empty-message">{t('Carregando conversas...')}</p>}
       {status === 'erro' && (
-        <p className="empty-message">Não consegui buscar as conversas. Confira se o servidor está ligado.</p>
+        <p className="empty-message">{t('Não consegui buscar as conversas. Tenta de novo daqui a pouco.')}</p>
       )}
 
       {aviso && (
         <p className="chat-aviso" role="status">
           {aviso}
-          <button onClick={() => setAviso('')} aria-label="Fechar aviso">
+          <button onClick={() => setAviso('')} aria-label={t('Fechar aviso')}>
             ×
           </button>
         </p>
@@ -190,8 +193,8 @@ function ChatPage({ usuario, conversaInicial, onIrParaContracena, onVerPerfil }:
 
       {status === 'pronto' && conversas.length === 0 && (
         <div className="chat-vazio">
-          <p>Você ainda não tem matches. Dá uma olhada em quem tem o seu gosto!</p>
-          <button onClick={onIrParaContracena}>Ver sua contracena</button>
+          <p>{t('Você ainda não tem matches. Dá uma olhada em quem tem o seu gosto!')}</p>
+          <button onClick={onIrParaContracena}>{t('Ver sua contracena')}</button>
         </div>
       )}
 
@@ -209,8 +212,8 @@ function ChatPage({ usuario, conversaInicial, onIrParaContracena, onVerPerfil }:
                     <span className="chat-contato-nome">{conversa.usuario.nome.replace(' (teste)', '')}</span>
                     <span className="chat-contato-previa">
                       {conversa.ultimaMensagem
-                        ? (conversa.ultimaMensagem.minha ? 'Você: ' : '') + conversa.ultimaMensagem.texto
-                        : 'Diga oi!'}
+                        ? (conversa.ultimaMensagem.minha ? t('Você: ') : '') + conversa.ultimaMensagem.texto
+                        : t('Diga oi!')}
                     </span>
                   </span>
                 </button>
@@ -221,20 +224,20 @@ function ChatPage({ usuario, conversaInicial, onIrParaContracena, onVerPerfil }:
           {conversaAberta && (
             <div className="chat-conversa">
               <div className="chat-conversa-topo">
-                <button className="chat-voltar" onClick={() => setAberta(null)} aria-label="Voltar para a lista">
+                <button className="chat-voltar" onClick={() => setAberta(null)} aria-label={t('Voltar para a lista')}>
                   ‹
                 </button>
                 <button className="chat-pessoa" onClick={() => onVerPerfil(conversaAberta.usuario.id)}>
                   <Avatar nome={conversaAberta.usuario.nome} fotoUrl={conversaAberta.usuario.fotoUrl} tamanho={36} />
                   <h2>{conversaAberta.usuario.nome.replace(' (teste)', '')}</h2>
                 </button>
-                {conversaAberta.usuario.teste && <span className="match-teste">perfil de teste</span>}
+                {conversaAberta.usuario.teste && <span className="match-teste">{t('perfil de teste')}</span>}
                 <div className="chat-opcoes">
                   <button
                     className="chat-opcoes-botao"
                     onClick={() => setOpcoes((aberto) => !aberto)}
                     aria-expanded={opcoes}
-                    aria-label="Mais opções"
+                    aria-label={t('Mais opções')}
                   >
                     <span aria-hidden="true">•••</span>
                   </button>
@@ -246,7 +249,7 @@ function ChatPage({ usuario, conversaInicial, onIrParaContracena, onVerPerfil }:
                           abrirAcao('denunciar')
                         }}
                       >
-                        Denunciar
+                        {t('Denunciar')}
                       </button>
                       <button
                         onClick={() => {
@@ -254,7 +257,7 @@ function ChatPage({ usuario, conversaInicial, onIrParaContracena, onVerPerfil }:
                           abrirAcao('bloquear')
                         }}
                       >
-                        Bloquear
+                        {t('Bloquear')}
                       </button>
                     </div>
                   )}
@@ -266,16 +269,19 @@ function ChatPage({ usuario, conversaInicial, onIrParaContracena, onVerPerfil }:
                   <form className="chat-painel" onSubmit={confirmarAcao} onClick={(e) => e.stopPropagation()}>
                     {acao === 'bloquear' ? (
                       <>
-                        <h3 className="chat-painel-titulo">Bloquear {primeiroNome(conversaAberta.usuario.nome)}?</h3>
+                        <h3 className="chat-painel-titulo">
+                          {t('Bloquear {nome}?', { nome: primeiroNome(conversaAberta.usuario.nome) })}
+                        </h3>
                         <p>
-                          Vocês deixam de se ver e esta conversa some. Se mudar de ideia, dá para desbloquear no seu
-                          Perfil.
+                          {t('Vocês deixam de se ver e esta conversa some. Se mudar de ideia, dá para desbloquear no seu Perfil.')}
                         </p>
                       </>
                     ) : (
                       <>
-                        <h3 className="chat-painel-titulo">Denunciar {primeiroNome(conversaAberta.usuario.nome)}</h3>
-                        <p>O que aconteceu? A gente também bloqueia essa pessoa pra você.</p>
+                        <h3 className="chat-painel-titulo">
+                          {t('Denunciar {nome}', { nome: primeiroNome(conversaAberta.usuario.nome) })}
+                        </h3>
+                        <p>{t('O que aconteceu? A gente também bloqueia essa pessoa pra você.')}</p>
                         <div className="chat-motivos">
                           {MOTIVOS_DE_DENUNCIA.map((m) => (
                             <label key={m.valor} className={motivo === m.valor ? 'escolhido' : ''}>
@@ -286,17 +292,17 @@ function ChatPage({ usuario, conversaInicial, onIrParaContracena, onVerPerfil }:
                                 checked={motivo === m.valor}
                                 onChange={() => setMotivo(m.valor)}
                               />
-                              {m.texto}
+                              {t(m.texto)}
                             </label>
                           ))}
                         </div>
                         <textarea
                           value={detalhes}
                           onChange={(e) => setDetalhes(e.target.value)}
-                          placeholder="Se quiser, conta com suas palavras"
+                          placeholder={t('Se quiser, conta com suas palavras')}
                           maxLength={500}
                           rows={3}
-                          aria-label="Detalhes da denúncia"
+                          aria-label={t('Detalhes da denúncia')}
                         />
                       </>
                     )}
@@ -305,10 +311,10 @@ function ChatPage({ usuario, conversaInicial, onIrParaContracena, onVerPerfil }:
 
                     <div className="chat-painel-botoes">
                       <button type="button" onClick={() => setAcao(null)}>
-                        Cancelar
+                        {t('Cancelar')}
                       </button>
                       <button type="submit" className="perigo" disabled={processando}>
-                        {processando ? 'Enviando...' : acao === 'bloquear' ? 'Bloquear' : 'Denunciar'}
+                        {processando ? t('Enviando...') : acao === 'bloquear' ? t('Bloquear') : t('Denunciar')}
                       </button>
                     </div>
                   </form>
@@ -318,7 +324,7 @@ function ChatPage({ usuario, conversaInicial, onIrParaContracena, onVerPerfil }:
               <div className="chat-mensagens">
                 {mensagens.length === 0 && !erroEnvio && (
                   <div className="chat-sugestao">
-                    <p>Não sabe como começar? Toca aqui:</p>
+                    <p>{t('Não sabe como começar? Toca aqui:')}</p>
                     <button onClick={() => setTexto(sugestao)}>{sugestao}</button>
                   </div>
                 )}
@@ -329,7 +335,7 @@ function ChatPage({ usuario, conversaInicial, onIrParaContracena, onVerPerfil }:
                       <span className="chat-autor">{primeiroNome(conversaAberta.usuario.nome)}</span>
                     )}
                     <p>{mensagem.texto}</p>
-                    <span className="chat-hora">{horario(mensagem.criadoEm)}</span>
+                    <span className="chat-hora">{horario(mensagem.criadoEm, LOCALE[idioma])}</span>
                   </div>
                 ))}
                 <div ref={fimRef} />
@@ -341,12 +347,12 @@ function ChatPage({ usuario, conversaInicial, onIrParaContracena, onVerPerfil }:
                 <input
                   value={texto}
                   onChange={(e) => setTexto(e.target.value)}
-                  placeholder={`Mensagem para ${primeiroNome(conversaAberta.usuario.nome)}...`}
+                  placeholder={t('Mensagem para {nome}...', { nome: primeiroNome(conversaAberta.usuario.nome) })}
                   maxLength={1000}
-                  aria-label="Escrever mensagem"
+                  aria-label={t('Escrever mensagem')}
                 />
                 <button type="submit" disabled={enviando || texto.trim() === ''}>
-                  Enviar
+                  {t('Enviar')}
                 </button>
               </form>
             </div>

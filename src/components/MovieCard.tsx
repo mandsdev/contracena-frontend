@@ -1,4 +1,6 @@
 import HeartIcon from './HeartIcon.tsx'
+import { nomeDoGenero } from '../i18n/generos.ts'
+import { useIdioma } from '../i18n/useIdioma.ts'
 
 export type Movie = {
   id?: number
@@ -20,9 +22,12 @@ type MovieCardProps = {
 }
 
 function MovieCard({ movie, tag, isFavorite = false, onToggleFavorite, onOpen }: MovieCardProps) {
+  const { t, idioma } = useIdioma()
   const etiqueta =
     tag ??
-    [movie.type === 'serie' ? 'Série' : null, movie.genres[0], movie.year].filter(Boolean).join(' · ')
+    [movie.type === 'serie' ? t('Série') : null, movie.genres[0] && nomeDoGenero(movie.genres[0], idioma), movie.year]
+      .filter(Boolean)
+      .join(' · ')
 
   return (
     <article
@@ -36,7 +41,7 @@ function MovieCard({ movie, tag, isFavorite = false, onToggleFavorite, onOpen }:
       }}
       tabIndex={onOpen ? 0 : undefined}
       role={onOpen ? 'button' : undefined}
-      aria-label={onOpen ? `Ver detalhes de ${movie.title}` : undefined}
+      aria-label={onOpen ? t('Ver detalhes de {titulo}', { titulo: movie.title }) : undefined}
     >
       <div className="movie-poster">
         <img src={movie.posterUrl} alt={movie.title} loading="lazy" />
@@ -49,7 +54,7 @@ function MovieCard({ movie, tag, isFavorite = false, onToggleFavorite, onOpen }:
               onToggleFavorite(movie)
             }}
             onKeyDown={(e) => e.stopPropagation()}
-            aria-label={isFavorite ? 'Tirar dos favoritos' : 'Favoritar'}
+            aria-label={isFavorite ? t('Tirar dos favoritos') : t('Favoritar')}
           >
             <HeartIcon filled={isFavorite} />
           </button>

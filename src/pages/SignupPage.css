@@ -40,7 +40,7 @@
 }
 
 .signup-input {
-  background-color: #ffffff;
+  background-color: var(--surface);
   border: 1px solid var(--ink);
   padding: 12px 14px;
   color: var(--ink);

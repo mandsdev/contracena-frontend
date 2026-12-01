@@ -4,6 +4,8 @@ import type { MensagemDaSala, Pessoa, SalaCompleta, Usuario } from '../api.ts'
 import PlayerDaSala from '../components/PlayerDaSala.tsx'
 import Avatar from '../components/Avatar.tsx'
 import { useSincronizarSala } from '../hooks/useSincronizarSala.ts'
+import { LOCALE } from '../i18n/idioma.ts'
+import { useIdioma } from '../i18n/useIdioma.ts'
 import './SalaPage.css'
 
 type SalaPageProps = {
@@ -16,13 +18,14 @@ function primeiroNome(nome: string) {
   return nome.replace(' (teste)', '').split(' ')[0]
 }
 
-function horario(criadoEm: string) {
+function horario(criadoEm: string, locale: string) {
   const data = new Date(criadoEm.replace(' ', 'T') + 'Z')
   if (Number.isNaN(data.getTime())) return ''
-  return data.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+  return data.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
 }
 
 function SalaPage({ salaId, usuario, onVoltar }: SalaPageProps) {
+  const { t } = useIdioma()
   const [resultado, setResultado] = useState<{ id: string; sala: SalaCompleta | null; erro: string } | null>(null)
   const sala = resultado?.id === salaId ? resultado.sala : null
   const erro = resultado?.id === salaId ? resultado.erro : ''
@@ -32,25 +35,25 @@ function SalaPage({ salaId, usuario, onVoltar }: SalaPageProps) {
     abrirSala(salaId)
       .then((dados) => {
         if (!atual) return
-        if (!dados.ativa) setResultado({ id: salaId, sala: null, erro: 'Essa sessão já foi encerrada.' })
+        if (!dados.ativa) setResultado({ id: salaId, sala: null, erro: t('Essa sessão já foi encerrada.') })
         else setResultado({ id: salaId, sala: dados, erro: '' })
       })
       .catch((falha) => {
-        const mensagem = falha instanceof Error ? falha.message : 'Não consegui abrir a sessão.'
+        const mensagem = falha instanceof Error ? falha.message : t('Não consegui abrir a sessão.')
         if (atual) setResultado({ id: salaId, sala: null, erro: mensagem })
       })
     return () => {
       atual = false
     }
-  }, [salaId])
+  }, [salaId, t])
 
   if (erro || !sala) {
     return (
       <section className="sala">
         <button className="sala-voltar" onClick={onVoltar}>
-          ‹ Sessões
+          ‹ {t('Sessões')}
         </button>
-        <p className="empty-message">{erro || 'Abrindo a sessão...'}</p>
+        <p className="empty-message">{erro || t('Abrindo a sessão...')}</p>
       </section>
     )
   }
@@ -59,6 +62,7 @@ function SalaPage({ salaId, usuario, onVoltar }: SalaPageProps) {
 }
 
 function SalaAberta({ sala, usuario, onVoltar }: { sala: SalaCompleta; usuario: Usuario; onVoltar: () => void }) {
+  const { t, idioma } = useIdioma()
   const [presentes, setPresentes] = useState<Pessoa[]>(sala.presentes)
   const [mensagens, setMensagens] = useState<MensagemDaSala[]>(sala.mensagens)
   const [encerrada, setEncerrada] = useState(false)
@@ -96,7 +100,7 @@ function SalaAberta({ sala, usuario, onVoltar }: { sala: SalaCompleta; usuario: 
       setMensagens((lista) => (lista.some((m) => m.id === nova.id) ? lista : [...lista, nova]))
       setTexto('')
     } catch (falha) {
-      setErroEnvio(falha instanceof Error ? falha.message : 'Não consegui enviar.')
+      setErroEnvio(falha instanceof Error ? falha.message : t('Não consegui enviar.'))
     } finally {
       setEnviando(false)
     }
@@ -117,7 +121,7 @@ function SalaAberta({ sala, usuario, onVoltar }: { sala: SalaCompleta; usuario: 
       setCopiado(true)
       setTimeout(() => setCopiado(false), 2000)
     } catch {
-      window.prompt('Copie o link da sessão:', link)
+      window.prompt(t('Copie o link da sessão:'), link)
     }
   }
 
@@ -125,17 +129,17 @@ function SalaAberta({ sala, usuario, onVoltar }: { sala: SalaCompleta; usuario: 
     return (
       <section className="sala">
         <button className="sala-voltar" onClick={onVoltar}>
-          ‹ Sessões
+          ‹ {t('Sessões')}
         </button>
         <div className="sala-fim">
-          <h1>Acabou a sessão</h1>
+          <h1>{t('Acabou a sessão')}</h1>
           <p>
             {souDono
-              ? 'Você fechou a sessão. Quando quiser, é só abrir outra.'
-              : `${primeiroNome(sala.dono.nome)} fechou a sessão. Que tal abrir uma sua?`}
+              ? t('Você fechou a sessão. Quando quiser, é só abrir outra.')
+              : t('{nome} fechou a sessão. Que tal abrir uma sua?', { nome: primeiroNome(sala.dono.nome) })}
           </p>
           <button className="perfil-botao" onClick={onVoltar}>
-            Voltar para as sessões
+            {t('Voltar para as sessões')}
           </button>
         </div>
       </section>
@@ -146,15 +150,15 @@ function SalaAberta({ sala, usuario, onVoltar }: { sala: SalaCompleta; usuario: 
     <section className="sala">
       <div className="sala-topo">
         <button className="sala-voltar" onClick={onVoltar}>
-          ‹ Sessões
+          ‹ {t('Sessões')}
         </button>
         <div className="sala-topo-acoes">
           <button className="perfil-botao" onClick={copiarLink}>
-            {copiado ? 'Link copiado!' : 'Copiar link'}
+            {copiado ? t('Link copiado!') : t('Copiar link')}
           </button>
           {souDono && (
             <button className="perfil-botao" onClick={encerrar}>
-              Encerrar
+              {t('Encerrar')}
             </button>
           )}
         </div>
@@ -172,18 +176,20 @@ function SalaAberta({ sala, usuario, onVoltar }: { sala: SalaCompleta; usuario: 
 
             {sincronia.precisaEntrar && (
               <button className="sala-entrar" onClick={sincronia.entrar}>
-                <span className="sala-entrar-titulo">Entrar na sessão</span>
+                <span className="sala-entrar-titulo">{t('Entrar na sessão')}</span>
                 <span className="sala-entrar-texto">
                   {presentes.length > 1
-                    ? `${presentes.length - 1 === 1 ? 'Tem 1 pessoa' : `Tem ${presentes.length - 1} pessoas`} te esperando aqui.`
-                    : 'Quem chegar depois entra no mesmo pedaço do vídeo que você.'}
+                    ? t(presentes.length - 1 === 1 ? 'Tem 1 pessoa te esperando aqui.' : 'Tem {n} pessoas te esperando aqui.', {
+                        n: presentes.length - 1,
+                      })
+                    : t('Quem chegar depois entra no mesmo pedaço do vídeo que você.')}
                 </span>
               </button>
             )}
 
             {sincronia.semSom && (
               <button className="sala-som" onClick={sincronia.ativarSom}>
-                Ativar som
+                {t('Ativar som')}
               </button>
             )}
           </div>
@@ -199,34 +205,34 @@ function SalaAberta({ sala, usuario, onVoltar }: { sala: SalaCompleta; usuario: 
               </div>
               <span>
                 {presentes.length === 0
-                  ? 'Ninguém por aqui ainda'
+                  ? t('Ninguém por aqui ainda')
                   : presentes.length === 1
                     ? presentes[0].id === usuario.id
-                      ? 'Só você por enquanto'
-                      : `${primeiroNome(presentes[0].nome)} está aqui`
-                    : `${presentes.length} pessoas assistindo`}
+                      ? t('Só você por enquanto')
+                      : t('{nome} está aqui', { nome: primeiroNome(presentes[0].nome) })
+                    : t('{n} pessoas assistindo', { n: presentes.length })}
               </span>
               {sincronia.aviso && <span className="sala-aviso">{sincronia.aviso}</span>}
             </div>
             {sala.fonte === 'drive' && (
-              <p className="sala-lembrete">Vale só vídeo que vocês podem ver juntos, combinado?</p>
+              <p className="sala-lembrete">{t('Vale só vídeo que vocês podem ver juntos, combinado?')}</p>
             )}
           </div>
         </div>
 
         <aside className="sala-chat">
           <header className="sala-chat-topo">
-            <h2 className="sala-chat-titulo">Chat</h2>
+            <h2 className="sala-chat-titulo">{t('Chat')}</h2>
             <span className="sala-chat-online">
               <span className="sala-chat-bolinha" aria-hidden="true" />
-              {presentes.length <= 1 ? 'Só você aqui' : `${presentes.length} pessoas aqui`}
+              {presentes.length <= 1 ? t('Só você aqui') : t('{n} pessoas aqui', { n: presentes.length })}
             </span>
           </header>
           <div className="sala-mensagens">
             {mensagens.length === 0 && (
               <div className="sala-chat-vazio">
-                <p className="sala-chat-vazio-titulo">Nada por aqui ainda</p>
-                <p>Comenta a cena, chuta um palpite ou só manda um oi.</p>
+                <p className="sala-chat-vazio-titulo">{t('Nada por aqui ainda')}</p>
+                <p>{t('Comenta a cena, chuta um palpite ou só manda um oi.')}</p>
               </div>
             )}
             {mensagens.map((mensagem, indice) => {
@@ -246,12 +252,12 @@ function SalaAberta({ sala, usuario, onVoltar }: { sala: SalaCompleta; usuario: 
                   <div className="sala-msg-corpo">
                     {!minha && !continua && (
                       <span className="sala-msg-autor">
-                        {mensagem.de ? primeiroNome(mensagem.de.nome) : 'Conta excluída'}
+                        {mensagem.de ? primeiroNome(mensagem.de.nome) : t('Conta excluída')}
                       </span>
                     )}
                     <p className="sala-msg-balao">
                       {mensagem.texto}
-                      <span className="sala-msg-hora">{horario(mensagem.criadoEm)}</span>
+                      <span className="sala-msg-hora">{horario(mensagem.criadoEm, LOCALE[idioma])}</span>
                     </p>
                   </div>
                 </div>
@@ -264,12 +270,12 @@ function SalaAberta({ sala, usuario, onVoltar }: { sala: SalaCompleta; usuario: 
             <input
               value={texto}
               onChange={(e) => setTexto(e.target.value)}
-              placeholder="Comenta a cena..."
+              placeholder={t('Comenta a cena...')}
               maxLength={500}
-              aria-label="Escrever no chat da sessão"
+              aria-label={t('Escrever no chat da sessão')}
             />
             <button type="submit" disabled={enviando || texto.trim() === ''}>
-              Enviar
+              {t('Enviar')}
             </button>
           </form>
         </aside>

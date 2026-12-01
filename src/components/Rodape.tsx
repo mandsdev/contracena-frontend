@@ -1,19 +1,21 @@
 import type { Documento } from '../legal/config.ts'
+import { useIdioma } from '../i18n/useIdioma.ts'
 
 type RodapeProps = {
   onAbrirDocumento: (documento: Documento) => void
 }
 
 function Rodape({ onAbrirDocumento }: RodapeProps) {
+  const { t } = useIdioma()
   return (
     <footer className="footer">
       <div className="footer-marca">
         <span className="footer-logo">
           Contra<span className="main-title-red">cena</span>
         </span>
-        <nav className="footer-links" aria-label="Documentos">
-          <button onClick={() => onAbrirDocumento('termos')}>Termos de uso</button>
-          <button onClick={() => onAbrirDocumento('privacidade')}>Privacidade</button>
+        <nav className="footer-links" aria-label={t('Documentos')}>
+          <button onClick={() => onAbrirDocumento('termos')}>{t('Termos de uso')}</button>
+          <button onClick={() => onAbrirDocumento('privacidade')}>{t('Privacidade')}</button>
           <button onClick={() => onAbrirDocumento('cookies')}>Cookies</button>
         </nav>
       </div>
@@ -22,14 +24,14 @@ function Rodape({ onAbrirDocumento }: RodapeProps) {
           <img src="/tmdb.svg" alt="The Movie Database (TMDB)" />
         </a>
         <p>
-          Dados de filmes e séries:{' '}
+          {t('Dados de filmes e séries:')}{' '}
           <a href="https://www.themoviedb.org" target="_blank" rel="noreferrer">
             TMDB
           </a>
-          . Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.
+          . {t('Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.')}
         </p>
         <p>
-          Onde assistir:{' '}
+          {t('Onde assistir:')}{' '}
           <a href="https://www.justwatch.com" target="_blank" rel="noreferrer">
             JustWatch
           </a>

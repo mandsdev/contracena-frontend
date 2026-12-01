@@ -1,6 +1,6 @@
 export const RESPONSAVEL = 'Amanda Ferreira'
 export const EMAIL_DE_CONTATO = 'amandaafsoarees@gmail.com'
-export const ATUALIZADO_EM = '27 de novembro de 2026'
+export const ATUALIZADO_EM = '2026-11-30'
 
 export type Documento = 'termos' | 'privacidade' | 'cookies'
 

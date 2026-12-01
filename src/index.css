@@ -7,10 +7,23 @@
   --muted: #555555;
   --line: #e4d9db;
   --red: #e0143c;
+  --surface: #ffffff;
+  color-scheme: light;
 
   --font-display: 'Anton', 'Arial Narrow', sans-serif;
   --font-mono: 'Space Mono', 'Courier New', monospace;
   --font-text: 'Inter', Arial, sans-serif;
+}
+
+:root[data-tema='escuro'] {
+  --paper: #151214;
+  --paper-pink: #2b1a21;
+  --ink: #f2eaec;
+  --muted: #b4a8ab;
+  --line: #3a3033;
+  --red: #ff3d5e;
+  --surface: #1e191b;
+  color-scheme: dark;
 }
 
 * {
@@ -22,6 +35,7 @@ body {
   min-height: 100vh;
   background-color: var(--paper);
   color: var(--ink);
+  transition: background-color 0.2s ease, color 0.2s ease;
   font-family: var(--font-text);
 }
 

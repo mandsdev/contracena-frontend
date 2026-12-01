@@ -4,6 +4,7 @@ import type { TipoDeImagem, Usuario } from '../api.ts'
 import { prepararImagem } from '../utils/imagem.ts'
 import type { Movie } from './MovieCard.tsx'
 import Avatar from './Avatar.tsx'
+import { useIdioma } from '../i18n/useIdioma.ts'
 import './ProfileEditor.css'
 
 type ProfileEditorProps = {
@@ -22,6 +23,7 @@ const MEDIDAS: Record<TipoDeImagem, [number, number]> = {
 }
 
 function ProfileEditor({ usuario, favoritos, onAtualizar, onFechar }: ProfileEditorProps) {
+  const { t } = useIdioma()
   const [nome, setNome] = useState(usuario.nome)
   const [pronomes, setPronomes] = useState(usuario.pronomes)
   const [cidade, setCidade] = useState(usuario.cidade)
@@ -57,7 +59,7 @@ function ProfileEditor({ usuario, favoritos, onAtualizar, onFechar }: ProfileEdi
       const imagem = await prepararImagem(arquivo, largura, altura)
       onAtualizar(await enviarImagem(tipo, imagem))
     } catch (falha) {
-      setErro(falha instanceof Error ? falha.message : 'Não consegui enviar a imagem.')
+      setErro(falha instanceof Error ? falha.message : t('Não consegui enviar a imagem.'))
     } finally {
       setEnviandoImagem(null)
     }
@@ -69,7 +71,7 @@ function ProfileEditor({ usuario, favoritos, onAtualizar, onFechar }: ProfileEdi
     try {
       onAtualizar(await removerImagem(tipo))
     } catch (falha) {
-      setErro(falha instanceof Error ? falha.message : 'Não consegui remover a imagem.')
+      setErro(falha instanceof Error ? falha.message : t('Não consegui remover a imagem.'))
     } finally {
       setEnviandoImagem(null)
     }
@@ -82,14 +84,14 @@ function ProfileEditor({ usuario, favoritos, onAtualizar, onFechar }: ProfileEdi
     } else if (destaques.length < MAXIMO_DE_DESTAQUES) {
       setDestaques([...destaques, id])
     } else {
-      setErro(`Você pode escolher até ${MAXIMO_DE_DESTAQUES} destaques. Tire um para colocar outro.`)
+      setErro(t('Você pode escolher até {n} destaques. Tire um para colocar outro.', { n: MAXIMO_DE_DESTAQUES }))
     }
   }
 
   async function salvar(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (nome.trim() === '') {
-      setErro('Seu nome não pode ficar vazio.')
+      setErro(t('Seu nome não pode ficar vazio.'))
       return
     }
 
@@ -99,7 +101,7 @@ function ProfileEditor({ usuario, favoritos, onAtualizar, onFechar }: ProfileEdi
       onAtualizar(await atualizarPerfil({ nome, pronomes, cidade, bio, destaques }))
       onFechar()
     } catch (falha) {
-      setErro(falha instanceof Error ? falha.message : 'Não consegui salvar.')
+      setErro(falha instanceof Error ? falha.message : t('Não consegui salvar.'))
     } finally {
       setSalvando(false)
     }
@@ -111,7 +113,7 @@ function ProfileEditor({ usuario, favoritos, onAtualizar, onFechar }: ProfileEdi
     <form className="editor" onSubmit={salvar}>
       <div className="editor-imagens">
         <div className={banner ? 'editor-banner' : 'editor-banner vazio'}>
-          {banner && <img src={banner} alt="Seu banner" />}
+          {banner && <img src={banner} alt={t('Seu banner')} />}
           <div className="editor-banner-botoes">
             <button
               type="button"
@@ -119,7 +121,7 @@ function ProfileEditor({ usuario, favoritos, onAtualizar, onFechar }: ProfileEdi
               onClick={() => entradaDoBanner.current?.click()}
               disabled={enviandoImagem !== null}
             >
-              {enviandoImagem === 'banner' ? 'Enviando...' : banner ? 'Trocar banner' : 'Escolher banner'}
+              {enviandoImagem === 'banner' ? t('Enviando...') : banner ? t('Trocar banner') : t('Escolher banner')}
             </button>
             {banner && (
               <button
@@ -128,7 +130,7 @@ function ProfileEditor({ usuario, favoritos, onAtualizar, onFechar }: ProfileEdi
                 onClick={() => aoRemoverImagem('banner')}
                 disabled={enviandoImagem !== null}
               >
-                Remover
+                {t('Remover')}
               </button>
             )}
           </div>
@@ -143,7 +145,7 @@ function ProfileEditor({ usuario, favoritos, onAtualizar, onFechar }: ProfileEdi
               onClick={() => entradaDaFoto.current?.click()}
               disabled={enviandoImagem !== null}
             >
-              {enviandoImagem === 'foto' ? 'Enviando...' : usuario.fotoUrl ? 'Trocar foto' : 'Escolher foto'}
+              {enviandoImagem === 'foto' ? t('Enviando...') : usuario.fotoUrl ? t('Trocar foto') : t('Escolher foto')}
             </button>
             {usuario.fotoUrl && (
               <button
@@ -152,7 +154,7 @@ function ProfileEditor({ usuario, favoritos, onAtualizar, onFechar }: ProfileEdi
                 onClick={() => aoRemoverImagem('foto')}
                 disabled={enviandoImagem !== null}
               >
-                Remover
+                {t('Remover')}
               </button>
             )}
           </div>
@@ -172,28 +174,28 @@ function ProfileEditor({ usuario, favoritos, onAtualizar, onFechar }: ProfileEdi
           hidden
           onChange={(e) => aoEscolherImagem('banner', e)}
         />
-        <p className="editor-dica">A foto é cortada em quadrado e o banner em formato largo (3 por 1), pelo centro.</p>
+        <p className="editor-dica">{t('A foto é cortada em quadrado e o banner em formato largo (3 por 1), pelo centro.')}</p>
       </div>
 
       <div className="editor-campos">
         <label className="signup-label">
-          Nome
+          {t('Nome')}
           <input className="signup-input" value={nome} onChange={(e) => setNome(e.target.value)} maxLength={40} />
         </label>
 
         <div className="editor-dupla">
           <label className="signup-label">
-            Pronomes
+            {t('Pronomes')}
             <input
               className="signup-input"
               value={pronomes}
               onChange={(e) => setPronomes(e.target.value)}
-              placeholder="ela/dela"
+              placeholder={t('ela/dela')}
               maxLength={20}
             />
           </label>
           <label className="signup-label">
-            Cidade
+            {t('Cidade')}
             <input
               className="signup-input"
               value={cidade}
@@ -206,7 +208,7 @@ function ProfileEditor({ usuario, favoritos, onAtualizar, onFechar }: ProfileEdi
 
         <label className="signup-label">
           <span className="editor-rotulo">
-            Descrição
+            {t('Descrição')}
             <span className={bio.length > LIMITE_DA_BIO - 20 ? 'editor-contador quase' : 'editor-contador'}>
               {bio.length}/{LIMITE_DA_BIO}
             </span>
@@ -215,7 +217,7 @@ function ProfileEditor({ usuario, favoritos, onAtualizar, onFechar }: ProfileEdi
             className="signup-input editor-bio"
             value={bio}
             onChange={(e) => setBio(e.target.value)}
-            placeholder="Conte um pouco do seu gosto: o filme que te fez chorar, a série que você reassiste todo ano..."
+            placeholder={t('Conte um pouco do seu gosto: o filme que te fez chorar, a série que você reassiste todo ano...')}
             maxLength={LIMITE_DA_BIO}
             rows={4}
           />
@@ -225,18 +227,20 @@ function ProfileEditor({ usuario, favoritos, onAtualizar, onFechar }: ProfileEdi
       <div className="editor-destaques">
         <p className="signup-label">
           <span className="editor-rotulo">
-            Destaques
+            {t('Destaques')}
             <span className="editor-contador">
               {destaques.length}/{MAXIMO_DE_DESTAQUES}
             </span>
           </span>
         </p>
         {favoritosComId.length === 0 ? (
-          <p className="editor-dica">Favorite filmes e séries no catálogo para escolher seus destaques.</p>
+          <p className="editor-dica">{t('Favorite filmes e séries no catálogo para escolher seus destaques.')}</p>
         ) : (
           <>
-            <p className="editor-dica">Toque nos seus favoritos para escolher até 4. Eles aparecem nessa ordem no perfil.</p>
-            <ol className="editor-vagas" aria-label="Seus destaques">
+            <p className="editor-dica">
+              {t('Toque nos seus favoritos para escolher até 4. Eles aparecem nessa ordem no perfil.')}
+            </p>
+            <ol className="editor-vagas" aria-label={t('Seus destaques')}>
               {Array.from({ length: MAXIMO_DE_DESTAQUES }, (_, posicao) => {
                 const id = destaques[posicao]
                 const filme = id === undefined ? undefined : filmesPorId.get(id)
@@ -255,7 +259,7 @@ function ProfileEditor({ usuario, favoritos, onAtualizar, onFechar }: ProfileEdi
                       type="button"
                       className="editor-vaga-tirar"
                       onClick={() => alternarDestaque(id)}
-                      aria-label={`Tirar ${filme?.title ?? 'este título'} dos destaques`}
+                      aria-label={t('Tirar {titulo} dos destaques', { titulo: filme?.title ?? t('este título') })}
                     >
                       ×
                     </button>
@@ -270,8 +274,8 @@ function ProfileEditor({ usuario, favoritos, onAtualizar, onFechar }: ProfileEdi
                 type="search"
                 value={buscaDosDestaques}
                 onChange={(e) => setBuscaDosDestaques(e.target.value)}
-                placeholder={`Buscar entre seus ${favoritosComId.length} favoritos`}
-                aria-label="Buscar nos seus favoritos"
+                placeholder={t('Buscar entre seus {n} favoritos', { n: favoritosComId.length })}
+                aria-label={t('Buscar nos seus favoritos')}
               />
             )}
 
@@ -295,7 +299,7 @@ function ProfileEditor({ usuario, favoritos, onAtualizar, onFechar }: ProfileEdi
                 )
               })}
               {favoritosFiltrados.length === 0 && (
-                <p className="editor-dica editor-sem-resultado">Nenhum favorito com esse nome.</p>
+                <p className="editor-dica editor-sem-resultado">{t('Nenhum favorito com esse nome.')}</p>
               )}
             </div>
           </>
@@ -306,10 +310,10 @@ function ProfileEditor({ usuario, favoritos, onAtualizar, onFechar }: ProfileEdi
 
       <div className="editor-botoes">
         <button type="button" className="perfil-botao" onClick={onFechar}>
-          Cancelar
+          {t('Cancelar')}
         </button>
         <button type="submit" className="perfil-botao vermelho" disabled={salvando}>
-          {salvando ? 'Salvando...' : 'Salvar perfil'}
+          {salvando ? t('Salvando...') : t('Salvar perfil')}
         </button>
       </div>
     </form>

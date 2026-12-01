@@ -117,7 +117,7 @@
 .editor-vaga {
   position: relative;
   aspect-ratio: 2 / 3;
-  background-color: #ffffff;
+  background-color: var(--surface);
   border: 1px solid var(--ink);
   overflow: hidden;
 }
@@ -225,7 +225,7 @@
   width: 100%;
   aspect-ratio: 2 / 3;
   object-fit: cover;
-  background-color: #e8e1e1;
+  background-color: var(--line);
 }
 
 .editor-destaque.escolhido .editor-destaque-capa {

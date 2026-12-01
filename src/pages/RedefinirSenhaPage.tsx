@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { redefinirSenha } from '../api.ts'
 import type { Usuario } from '../api.ts'
+import { useIdioma } from '../i18n/useIdioma.ts'
 import './SignupPage.css'
 
 type RedefinirSenhaPageProps = {
@@ -10,6 +11,7 @@ type RedefinirSenhaPageProps = {
 }
 
 function RedefinirSenhaPage({ token, onPronto, onPedirOutroLink }: RedefinirSenhaPageProps) {
+  const { t } = useIdioma()
   const [senha, setSenha] = useState('')
   const [confirmacao, setConfirmacao] = useState('')
   const [erro, setErro] = useState('')
@@ -19,11 +21,11 @@ function RedefinirSenhaPage({ token, onPronto, onPedirOutroLink }: RedefinirSenh
   async function salvar(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (senha.length < 8) {
-      setErro('A senha precisa ter pelo menos 8 caracteres.')
+      setErro(t('A senha precisa ter pelo menos 8 caracteres.'))
       return
     }
     if (senha !== confirmacao) {
-      setErro('As senhas não são iguais.')
+      setErro(t('As senhas não são iguais.'))
       return
     }
     setErro('')
@@ -31,7 +33,7 @@ function RedefinirSenhaPage({ token, onPronto, onPedirOutroLink }: RedefinirSenh
     try {
       onPronto(await redefinirSenha(token, senha))
     } catch (falha) {
-      setErro(falha instanceof Error ? falha.message : 'Não deu certo. Tenta de novo?')
+      setErro(falha instanceof Error ? falha.message : t('Não deu certo. Tenta de novo?'))
       setLinkInvalido(true)
       setEnviando(false)
     }
@@ -40,11 +42,11 @@ function RedefinirSenhaPage({ token, onPronto, onPedirOutroLink }: RedefinirSenh
   return (
     <section className="signup">
       <form className="signup-card" onSubmit={salvar}>
-        <h1 className="signup-title">Senha nova</h1>
-        <p className="signup-text">Escolha uma senha nova para a sua conta. Depois disso, você já entra direto.</p>
+        <h1 className="signup-title">{t('Senha nova')}</h1>
+        <p className="signup-text">{t('Escolha uma senha nova para a sua conta. Depois disso, você já entra direto.')}</p>
 
         <label className="signup-label">
-          Senha nova
+          {t('Senha nova')}
           <input
             className="signup-input"
             type="password"
@@ -55,7 +57,7 @@ function RedefinirSenhaPage({ token, onPronto, onPedirOutroLink }: RedefinirSenh
         </label>
 
         <label className="signup-label">
-          Repita a senha
+          {t('Repita a senha')}
           <input
             className="signup-input"
             type="password"
@@ -68,14 +70,14 @@ function RedefinirSenhaPage({ token, onPronto, onPedirOutroLink }: RedefinirSenh
         {erro && <p className="signup-error">{erro}</p>}
 
         <button className="signup-submit" type="submit" disabled={enviando}>
-          {enviando ? 'Salvando...' : 'Salvar e entrar'}
+          {enviando ? t('Salvando...') : t('Salvar e entrar')}
         </button>
 
         {linkInvalido && (
           <p className="signup-switch">
-            O link não funcionou?{' '}
+            {t('O link não funcionou?')}{' '}
             <button type="button" onClick={onPedirOutroLink}>
-              Pedir outro
+              {t('Pedir outro')}
             </button>
           </p>
         )}

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
+import { nomeDoGenero } from '../i18n/generos.ts'
 import { useArrastarParaRolar } from '../hooks/useArrastarParaRolar.ts'
+import { useIdioma } from '../i18n/useIdioma.ts'
 
 type GenreFilterProps = {
   genres: string[]
@@ -10,6 +12,7 @@ type GenreFilterProps = {
 }
 
 function GenreFilter({ genres, selected, onSelect, busca, onBuscaChange }: GenreFilterProps) {
+  const { t, idioma } = useIdioma()
   const listRef = useRef<HTMLDivElement>(null)
   const [podeVoltar, setPodeVoltar] = useState(false)
   const [podeAvancar, setPodeAvancar] = useState(false)
@@ -53,7 +56,7 @@ function GenreFilter({ genres, selected, onSelect, busca, onBuscaChange }: Genre
   }
 
   return (
-    <nav className="genre-filter" aria-label="Filtrar filmes">
+    <nav className="genre-filter" aria-label={t('Filtrar filmes')}>
       <div className="filter-search">
         <input
           type="search"
@@ -62,11 +65,11 @@ function GenreFilter({ genres, selected, onSelect, busca, onBuscaChange }: Genre
             onBuscaChange(e.target.value)
             subirAteOFiltro()
           }}
-          placeholder="Buscar filme..."
-          aria-label="Buscar filme pelo nome"
+          placeholder={t('Buscar filme...')}
+          aria-label={t('Buscar filme pelo nome')}
         />
         {busca && (
-          <button className="filter-search-clear" onClick={() => onBuscaChange('')} aria-label="Limpar busca">
+          <button className="filter-search-clear" onClick={() => onBuscaChange('')} aria-label={t('Limpar busca')}>
             ×
           </button>
         )}
@@ -84,7 +87,7 @@ function GenreFilter({ genres, selected, onSelect, busca, onBuscaChange }: Genre
             aria-pressed={genre === selected && !busca}
             onClick={() => escolher(genre)}
           >
-            {genre}
+            {nomeDoGenero(genre, idioma)}
           </button>
         ))}
       </div>
@@ -95,7 +98,7 @@ function GenreFilter({ genres, selected, onSelect, busca, onBuscaChange }: Genre
             className="filter-arrow"
             onClick={() => rolar(-1)}
             disabled={!podeVoltar}
-            aria-label="Ver gêneros anteriores"
+            aria-label={t('Ver gêneros anteriores')}
           >
             ‹
           </button>
@@ -103,7 +106,7 @@ function GenreFilter({ genres, selected, onSelect, busca, onBuscaChange }: Genre
             className="filter-arrow"
             onClick={() => rolar(1)}
             disabled={!podeAvancar}
-            aria-label="Ver mais gêneros"
+            aria-label={t('Ver mais gêneros')}
           >
             ›
           </button>

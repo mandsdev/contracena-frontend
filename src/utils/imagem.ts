@@ -1,3 +1,4 @@
+import { traduzirTexto } from '../i18n/traduzir.ts'
 const TAMANHO_MAXIMO_DO_ARQUIVO = 20 * 1024 * 1024
 
 function carregar(arquivo: File) {
@@ -10,7 +11,7 @@ function carregar(arquivo: File) {
     }
     imagem.onerror = () => {
       URL.revokeObjectURL(endereco)
-      reject(new Error('Não consegui abrir essa imagem. Tente outra (JPG, PNG ou WebP).'))
+      reject(new Error(traduzirTexto('Não consegui abrir essa imagem. Tente outra (JPG, PNG ou WebP).')))
     }
     imagem.src = endereco
   })
@@ -18,10 +19,10 @@ function carregar(arquivo: File) {
 
 export async function prepararImagem(arquivo: File, largura: number, altura: number) {
   if (!arquivo.type.startsWith('image/')) {
-    throw new Error('Escolha um arquivo de imagem.')
+    throw new Error(traduzirTexto('Escolha um arquivo de imagem.'))
   }
   if (arquivo.size > TAMANHO_MAXIMO_DO_ARQUIVO) {
-    throw new Error('Essa imagem é grande demais (máximo 20 MB).')
+    throw new Error(traduzirTexto('Essa imagem é grande demais (máximo 20 MB).'))
   }
 
   const imagem = await carregar(arquivo)
@@ -33,7 +34,7 @@ export async function prepararImagem(arquivo: File, largura: number, altura: num
   tela.width = largura
   tela.height = altura
   const pincel = tela.getContext('2d')
-  if (!pincel) throw new Error('Seu navegador não conseguiu preparar a imagem.')
+  if (!pincel) throw new Error(traduzirTexto('Seu navegador não conseguiu preparar a imagem.'))
 
   pincel.fillStyle = '#ffffff'
   pincel.fillRect(0, 0, largura, altura)

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { entrar } from '../api.ts'
 import type { Usuario } from '../api.ts'
+import { useIdioma } from '../i18n/useIdioma.ts'
 import './SignupPage.css'
 
 type LoginPageProps = {
@@ -11,6 +12,7 @@ type LoginPageProps = {
 }
 
 function LoginPage({ aviso, onLogin, onIrParaCadastro, onEsqueciSenha }: LoginPageProps) {
+  const { t } = useIdioma()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -20,7 +22,7 @@ function LoginPage({ aviso, onLogin, onIrParaCadastro, onEsqueciSenha }: LoginPa
     event.preventDefault()
 
     if (email.trim() === '' || password === '') {
-      setError('Preencha e-mail e senha.')
+      setError(t('Preencha e-mail e senha.'))
       return
     }
 
@@ -29,7 +31,7 @@ function LoginPage({ aviso, onLogin, onIrParaCadastro, onEsqueciSenha }: LoginPa
     try {
       onLogin(await entrar(email, password))
     } catch (erro) {
-      setError(erro instanceof Error ? erro.message : 'Não consegui entrar.')
+      setError(erro instanceof Error ? erro.message : t('Não consegui entrar.'))
     } finally {
       setEnviando(false)
     }
@@ -38,25 +40,25 @@ function LoginPage({ aviso, onLogin, onIrParaCadastro, onEsqueciSenha }: LoginPa
   return (
     <section className="signup">
       <form className="signup-card" onSubmit={handleSubmit}>
-        <h1 className="signup-title">Entrar</h1>
+        <h1 className="signup-title">{t('Entrar')}</h1>
         <p className="signup-text">
-          {aviso || 'Bom te ver de novo. Entre para ver a sua lista e a sua contracena.'}
+          {aviso || t('Bom te ver de novo. Entre para ver a sua lista e a sua contracena.')}
         </p>
 
         <label className="signup-label">
-          E-mail
+          {t('E-mail')}
           <input
             className="signup-input"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="voce@email.com"
+            placeholder={t('voce@email.com')}
             autoComplete="email"
           />
         </label>
 
         <label className="signup-label">
-          Senha
+          {t('Senha')}
           <input
             className="signup-input"
             type="password"
@@ -67,19 +69,19 @@ function LoginPage({ aviso, onLogin, onIrParaCadastro, onEsqueciSenha }: LoginPa
         </label>
 
         <button type="button" className="signup-esqueci" onClick={onEsqueciSenha}>
-          Esqueci minha senha
+          {t('Esqueci minha senha')}
         </button>
 
         {error !== '' && <p className="signup-error">{error}</p>}
 
         <button className="signup-submit" type="submit" disabled={enviando}>
-          {enviando ? 'Entrando...' : 'Entrar'}
+          {enviando ? t('Entrando...') : t('Entrar')}
         </button>
 
         <p className="signup-switch">
-          Ainda não tem conta?{' '}
+          {t('Ainda não tem conta?')}{' '}
           <button type="button" onClick={onIrParaCadastro}>
-            Criar conta
+            {t('Criar conta')}
           </button>
         </p>
       </form>

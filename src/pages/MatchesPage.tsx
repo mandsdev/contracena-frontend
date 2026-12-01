@@ -3,6 +3,8 @@ import { buscarMatches, darMatch, desfazerMatch } from '../api.ts'
 import type { Match, Usuario } from '../api.ts'
 import type { Movie } from '../components/MovieCard.tsx'
 import Avatar from '../components/Avatar.tsx'
+import { nomeDoGenero } from '../i18n/generos.ts'
+import { useIdioma } from '../i18n/useIdioma.ts'
 import './MatchesPage.css'
 
 type MatchesPageProps = {
@@ -22,6 +24,7 @@ function MatchesPage({
   onConversar,
   onVerPerfil,
 }: MatchesPageProps) {
+  const { t, idioma } = useIdioma()
   const [matches, setMatches] = useState<Match[]>([])
   const chaveDaBusca = `${usuario.id}-${totalFavoritos}`
   const [carga, setCarga] = useState<{ chave: string; status: 'pronto' | 'erro' } | null>(null)
@@ -78,20 +81,20 @@ function MatchesPage({
     <section className="matches">
       <header className="matches-header">
         <h1 className="matches-title">
-          Sua <span className="main-title-red">contracena</span>
+          {t('Sua')} <span className="main-title-red">contracena</span>
         </h1>
         <p className="matches-subtitle">
-          Pessoas com o gosto parecido com o seu, a partir dos filmes e séries que vocês favoritaram.
+          {t('Pessoas com o gosto parecido com o seu, a partir dos filmes e séries que vocês favoritaram.')}
         </p>
       </header>
 
       {novoMatch && (
         <div className="match-aviso" role="status">
           <p>
-            <strong>{novoMatch} deu match com você!</strong> Agora vocês podem conversar e aparecem um para o outro em
-            "Seus matches".
+            <strong>{t('{nome} deu match com você!', { nome: novoMatch })}</strong>{' '}
+            {t('Agora vocês podem conversar e aparecem um para o outro em "Seus matches".')}
           </p>
-          <button onClick={() => setNovoMatch(null)} aria-label="Fechar aviso">
+          <button onClick={() => setNovoMatch(null)} aria-label={t('Fechar aviso')}>
             ×
           </button>
         </div>
@@ -99,7 +102,7 @@ function MatchesPage({
 
       {matchesFeitos.length > 0 && (
         <div className="matches-feitos">
-          <h2 className="category-title">Seus matches</h2>
+          <h2 className="category-title">{t('Seus matches')}</h2>
           <ul>
             {matchesFeitos.map((m) => (
               <li key={m.usuario.id}>
@@ -109,7 +112,7 @@ function MatchesPage({
                 </button>
                 <span className="matches-feitos-sintonia">{m.sintonia}%</span>
                 <button className="matches-feitos-conversar" onClick={() => onConversar(m.usuario.id)}>
-                  Conversar
+                  {t('Conversar')}
                 </button>
               </li>
             ))}
@@ -120,22 +123,26 @@ function MatchesPage({
       {totalFavoritos < 3 && (
         <div className="matches-dica">
           <p>
-            Você tem {totalFavoritos} {totalFavoritos === 1 ? 'favorito' : 'favoritos'}. Favorite pelo menos 3
-            filmes ou séries para o match ficar mais certeiro.
+            {t(
+              totalFavoritos === 1
+                ? 'Você tem {n} favorito. Favorite pelo menos 3 filmes ou séries para o match ficar mais certeiro.'
+                : 'Você tem {n} favoritos. Favorite pelo menos 3 filmes ou séries para o match ficar mais certeiro.',
+              { n: totalFavoritos },
+            )}
           </p>
-          <button onClick={onIrParaCatalogo}>Ir para o catálogo</button>
+          <button onClick={onIrParaCatalogo}>{t('Ir para o catálogo')}</button>
         </div>
       )}
 
-      {status === 'carregando' && <p className="empty-message">Procurando sua contracena...</p>}
+      {status === 'carregando' && <p className="empty-message">{t('Procurando sua contracena...')}</p>}
       {status === 'erro' && (
-        <p className="empty-message">Não consegui buscar os matches. Tenta de novo daqui a pouco.</p>
+        <p className="empty-message">{t('Não consegui buscar os matches. Tenta de novo daqui a pouco.')}</p>
       )}
       {status === 'pronto' && matches.length === 0 && (
-        <p className="empty-message">Ainda não encontramos ninguém com o seu gosto. Favorite mais títulos!</p>
+        <p className="empty-message">{t('Ainda não encontramos ninguém com o seu gosto. Favorite mais títulos!')}</p>
       )}
 
-      {matches.length > 0 && <h2 className="category-title matches-secao">Pessoas com o seu gosto</h2>}
+      {matches.length > 0 && <h2 className="category-title matches-secao">{t('Pessoas com o seu gosto')}</h2>}
 
       <ol className="matches-list">
         {matches.map((match) => {
@@ -150,32 +157,43 @@ function MatchesPage({
                   <span className="match-pessoa-texto">
                     <span className="match-nome">{nome}</span>
                     {match.usuario.generos.length > 0 && (
-                      <span className="match-generos">Curte {match.usuario.generos.slice(0, 3).join(', ')}</span>
+                      <span className="match-generos">
+                        {t('Curte {generos}', {
+                          generos: match.usuario.generos
+                            .slice(0, 3)
+                            .map((genero) => nomeDoGenero(genero, idioma))
+                            .join(', '),
+                        })}
+                      </span>
                     )}
                   </span>
                 </button>
-                <p className="match-sintonia" aria-label={`${match.sintonia}% de sintonia`}>
+                <p className="match-sintonia" aria-label={t('{n}% de sintonia', { n: match.sintonia })}>
                   {match.sintonia}
                   <span>%</span>
-                  <small>sintonia</small>
+                  <small>{t('sintonia')}</small>
                 </p>
               </div>
 
               {((match.voceDeuMatch && !match.match) || match.usuario.teste) && (
                 <div className="match-selos">
                   {!match.match && match.voceDeuMatch && (
-                    <span className="match-selo espera">Match enviado, esperando {nome.split(' ')[0]}</span>
+                    <span className="match-selo espera">
+                      {t('Match enviado, esperando {nome}', { nome: nome.split(' ')[0] })}
+                    </span>
                   )}
-                  {match.usuario.teste && <span className="match-selo">Perfil de teste</span>}
+                  {match.usuario.teste && <span className="match-selo">{t('Perfil de teste')}</span>}
                 </div>
               )}
 
               {destaque ? (
                 <>
                   <p className="match-em-comum">
-                    Vocês dois amam <strong>{destaque.title}</strong>
+                    {t('Vocês dois amam')} <strong>{destaque.title}</strong>
                     {match.totalEmComum > 1 &&
-                      ` e mais ${match.totalEmComum - 1} ${match.totalEmComum - 1 === 1 ? 'título' : 'títulos'}`}
+                      t(match.totalEmComum - 1 === 1 ? ' e mais {n} título' : ' e mais {n} títulos', {
+                        n: match.totalEmComum - 1,
+                      })}
                   </p>
                   <div className="match-posters">
                     {match.emComum.map((filme) => (
@@ -183,7 +201,7 @@ function MatchesPage({
                         key={filme.id}
                         className="match-poster"
                         onClick={() => onOpen(filme)}
-                        aria-label={`Ver detalhes de ${filme.title}`}
+                        aria-label={t('Ver detalhes de {titulo}', { titulo: filme.title })}
                       >
                         <img src={filme.posterUrl} alt={filme.title} loading="lazy" />
                       </button>
@@ -191,31 +209,31 @@ function MatchesPage({
                   </div>
                 </>
               ) : (
-                <p className="match-em-comum">Nenhum favorito em comum ainda, mas vocês curtem os mesmos gêneros.</p>
+                <p className="match-em-comum">{t('Nenhum favorito em comum ainda, mas vocês curtem os mesmos gêneros.')}</p>
               )}
 
               <div className="match-acoes">
                 {match.match ? (
                   <button className="match-botao" onClick={() => onConversar(match.usuario.id)}>
-                    Conversar
+                    {t('Conversar')}
                   </button>
                 ) : match.voceDeuMatch ? (
                   <button className="match-botao secundario" onClick={() => onVerPerfil(match.usuario.id)}>
-                    Ver perfil
+                    {t('Ver perfil')}
                   </button>
                 ) : (
                   <>
                     <button className="match-botao" onClick={() => aoDarMatch(match)} disabled={ocupado}>
-                      {ocupado ? 'Enviando...' : 'Dar match'}
+                      {ocupado ? t('Enviando...') : t('Dar match')}
                     </button>
                     <button className="match-botao secundario" onClick={() => onVerPerfil(match.usuario.id)}>
-                      Ver perfil
+                      {t('Ver perfil')}
                     </button>
                   </>
                 )}
                 {(match.match || match.voceDeuMatch) && (
                   <button className="match-desfazer" onClick={() => aoDesfazer(match)} disabled={ocupado}>
-                    Desfazer match
+                    {t('Desfazer match')}
                   </button>
                 )}
               </div>

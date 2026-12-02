@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Movie } from './MovieCard.tsx'
 import { buscarDetalhes } from '../api.ts'
 import HeartIcon from './HeartIcon.tsx'
@@ -20,6 +20,8 @@ function formatarDuracao(minutos?: number | null) {
   const resto = minutos % 60
   return horas > 0 ? `${horas}h ${resto}min` : `${resto}min`
 }
+
+let filmesAbertos = 0
 
 function MovieModal({ movie, isFavorite, onToggleFavorite, onClose, onAssistirJunto }: MovieModalProps) {
   const { t, idioma } = useIdioma()
@@ -59,6 +61,27 @@ function MovieModal({ movie, isFavorite, onToggleFavorite, onClose, onAssistirJu
       atual = false
     }
   }, [movie.id])
+
+  const fecharRef = useRef(onClose)
+  useEffect(() => {
+    fecharRef.current = onClose
+  }, [onClose])
+
+  useEffect(() => {
+    filmesAbertos++
+    if (!window.history.state?.contracenaFilme) window.history.pushState({ contracenaFilme: true }, '')
+    function aoVoltar() {
+      fecharRef.current()
+    }
+    window.addEventListener('popstate', aoVoltar)
+    return () => {
+      filmesAbertos--
+      window.removeEventListener('popstate', aoVoltar)
+      setTimeout(() => {
+        if (filmesAbertos === 0 && window.history.state?.contracenaFilme) window.history.back()
+      }, 0)
+    }
+  }, [])
 
   useEffect(() => {
     function aoApertarTecla(e: KeyboardEvent) {
